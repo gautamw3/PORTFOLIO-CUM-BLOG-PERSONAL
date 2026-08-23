@@ -111,9 +111,21 @@ jobs:
           . .venv/bin/activate
           pip-audit -r requirements.txt
 
-      - name: Secret Detection
+      - name: 🔑 Secret Detection
         run: |
-          gitleaks detect --source .
+          gitleaks detect \
+            --source . \
+            --redact \
+            --verbose \
+            --report-format json \
+            --report-path gitleaks-report.json
+
+      - name: 📄 Upload Gitleaks Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
 
       - name: Quality Summary
         if: success()
