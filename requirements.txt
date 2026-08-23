@@ -6,15 +6,15 @@
 #
 asgiref==3.12.1
     # via django
-boto3==1.43.62
+boto3==1.43.78
     # via -r requirements.in
-botocore==1.43.62
+botocore==1.43.78
     # via
     #   boto3
     #   s3transfer
 crispy-bootstrap4==2026.2
     # via -r requirements.in
-django==5.2.16
+django==5.2.17
     # via
     #   -r requirements.in
     #   crispy-bootstrap4
@@ -29,18 +29,16 @@ django-crispy-forms==2.7
     #   crispy-bootstrap4
 django-dotenv==1.4.2
     # via -r requirements.in
-django-froala-editor==5.3.1
+django-froala-editor==5.4.0
     # via -r requirements.in
 django-storages==1.14.6
     # via -r requirements.in
-gunicorn==26.0.0
+gunicorn==26.1.0
     # via -r requirements.in
 jmespath==1.1.0
     # via
     #   boto3
     #   botocore
-packaging==26.2
-    # via gunicorn
 pillow==12.3.0
     # via
     #   -r requirements.in
@@ -53,7 +51,7 @@ s3transfer==0.19.2
     # via boto3
 six==1.17.0
     # via python-dateutil
-sqlparse==0.5.5
+sqlparse==0.6.0
     # via django
 urllib3==2.7.0
     # via botocore
