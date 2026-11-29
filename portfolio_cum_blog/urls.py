@@ -18,11 +18,13 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from .views import admin_honeypot
 
 urlpatterns = [
     path("", include("portfolio.urls")),
     # path('blog/', include('blog.urls')),
-    path("admin/", admin.site.urls),
+    path(f"{settings.GTMTALKSTECH_ADMIN_URL}/", admin.site.urls),
+    path("admin/", admin_honeypot, name="admin_honeypot"),
 ]
 
 urlpatterns += [
