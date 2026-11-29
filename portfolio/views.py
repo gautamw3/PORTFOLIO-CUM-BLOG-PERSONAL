@@ -22,6 +22,8 @@ from .models import (
     Review,
     UserSkill,
 )
+from .utils import validate_turnstile
+
 
 logger = logging.getLogger(__name__)
 
@@ -486,25 +488,46 @@ def contact_us(request):
     try:
         obj_user = get_global_user()
         if request.method == "POST":
-            form = ContactUs(request.POST, request.FILES)
-            if form.is_valid():
-                form.save()
-                email_data = {
-                    "client_name": request.POST["client_name"],
-                    "client_email": request.POST["client_email"],
-                    "subject": request.POST["subject"],
-                    "message": request.POST["message"],
-                }
-                send_new_client_lead_mail(email_data)
-                logger.info(
-                    "Contact form submitted successfully for email=%s",
-                    email_data["client_email"],
-                )
-                context["response"] = "success"
-                form = ContactUs()
+            token = request.POST.get("cf-turnstile-response")
+
+            # 2. Extract IP from request.headers and request.META
+            x_forwarded_for = request.headers.get("X-Forwarded-For")
+            if x_forwarded_for:
+                # X-Forwarded-For can contain a comma-separated list of IPs; the client IP is the first one
+                remoteip = x_forwarded_for.split(",")[0].strip()
             else:
-                logger.warning("Contact form validation failed")
-                context["response"] = "error"
+                remoteip = request.headers.get("CF-Connecting-IP") or request.META.get(
+                    "REMOTE_ADDR"
+                )
+
+            # 3. Validate the token
+            validation = validate_turnstile(
+                token, settings.TURNSTILE_SECRET_KEY, remoteip
+            )
+
+            if validation["success"]:
+                form = ContactUs(request.POST, request.FILES)
+                if form.is_valid():
+                    form.save()
+                    email_data = {
+                        "client_name": request.POST["client_name"],
+                        "client_email": request.POST["client_email"],
+                        "subject": request.POST["subject"],
+                        "message": request.POST["message"],
+                    }
+                    send_new_client_lead_mail(email_data)
+                    logger.info(
+                        "Contact form submitted successfully for email=%s",
+                        email_data["client_email"],
+                    )
+                    context["response"] = "success"
+                    form = ContactUs()
+                else:
+                    logger.warning("Contact form validation failed")
+                    context["response"] = "error"
+            else:
+                logger.exception("SOME BOT ATTEMPTS OBSERVED!")
+                form = ContactUs()
         else:
             form = ContactUs()
         try:

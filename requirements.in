@@ -9,3 +9,4 @@ django-storages
 gunicorn
 pillow
 psycopg2-binary
+requests

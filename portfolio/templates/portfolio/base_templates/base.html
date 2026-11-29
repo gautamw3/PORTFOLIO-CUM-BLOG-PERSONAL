@@ -14,6 +14,7 @@
 	<link rel="stylesheet" href="{% static 'portfolio/css/portfolio_custom.css' %}">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@glidejs/glide@3.6.0/dist/css/glide.core.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+	<link rel="preconnect" href="https://challenges.cloudflare.com" />
 </head>
 <body>
 <header class="custom-header">
@@ -72,6 +73,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@glidejs/glide@3.6.0/dist/glide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script src="{% static 'portfolio/js/portfolio_script.js' %}"></script>
+<script
+	src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+	async
+	defer
+></script>
 <script>var SITE_ROOT = "{{ request.scheme }}://{{ request.get_host }}";</script>
 </body>
 </html>
