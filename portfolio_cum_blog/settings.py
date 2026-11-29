@@ -12,9 +12,6 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 
 import os
 from pathlib import Path
-import logging
-import json
-from datetime import datetime, timezone
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -374,23 +371,23 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
 LOG_FILE_NAME = os.environ.get("LOG_FILE_NAME", "application.log")
-HONEYPOT_LOG_FILE_NAME = os.environ.get(
-    "HONEYPOT_LOG_FILE_NAME", "admin_honeypot.jsonl"
-)
+
+# Logging configuration
+
+#
+
+# Console logging is always enabled for local debugging and container logs.
+
+# Rotating file logging keeps persistent application logs under BASE_DIR/logs.
+
+LOG_DIR = BASE_DIR / "logs"
+
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 
-class JsonFormatter(logging.Formatter):
-    def format(self, record: logging.LogRecord) -> str:
-        payload = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "level": record.levelname,
-            "logger": record.name,
-            "event": getattr(record, "event", record.getMessage()),
-        }
-        telemetry = getattr(record, "telemetry", None)
-        if isinstance(telemetry, dict):
-            payload.update(telemetry)
-        return json.dumps(payload, default=str, ensure_ascii=False)
+LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
+
+LOG_FILE_NAME = os.environ.get("LOG_FILE_NAME", "application.log")
 
 
 LOGGING = {
@@ -402,9 +399,6 @@ LOGGING = {
         },
         "simple": {
             "format": "%(levelname)s | %(name)s | %(message)s",
-        },
-        "honeypot_json": {
-            "()": JsonFormatter,
         },
     },
     "handlers": {
@@ -420,19 +414,6 @@ LOGGING = {
             "backupCount": 5,
             "formatter": "verbose",
             "level": LOG_LEVEL,
-        },
-        "honeypot_file": {
-            "class": "logging.handlers.RotatingFileHandler",
-            "filename": str(LOG_DIR / HONEYPOT_LOG_FILE_NAME),
-            "maxBytes": 10 * 1024 * 1024,
-            "backupCount": 10,
-            "formatter": "honeypot_json",
-            "level": "WARNING",
-        },
-        "honeypot_stdout": {
-            "class": "logging.StreamHandler",
-            "formatter": "honeypot_json",
-            "level": "WARNING",
         },
     },
     "loggers": {
@@ -456,11 +437,6 @@ LOGGING = {
             "level": LOG_LEVEL,
             "propagate": False,
         },
-        "admin_honeypot": {
-            "handlers": ["honeypot_file", "honeypot_stdout"],
-            "level": "WARNING",
-            "propagate": False,
-        },
     },
     "root": {
         "handlers": ["console", "file"],
@@ -471,10 +447,3 @@ LOGGING = {
 # Cloudflare Trunstile
 TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY")
 TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY")
-
-# Admin Route URL
-GTMTALKSTECH_ADMIN_URL = os.environ.get("GTMTALKSTECH_ADMIN_URL")
-
-GEOIP_PATH = (
-    Path(BASE_DIR) / "geoip"
-)  # Contains GeoLite2-City.mmdb and GeoLite2-ASN.mmdb
