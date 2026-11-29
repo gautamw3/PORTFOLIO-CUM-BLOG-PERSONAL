@@ -1,3 +1,4 @@
+import os
 import ipaddress
 import logging
 from django.conf import settings
@@ -6,11 +7,18 @@ from user_agents import parse as parse_ua
 
 logger = logging.getLogger("admin_honeypot")
 
-# Replace with your actual reverse proxy / load balancer CIDRs
-TRUSTED_PROXIES = [
-    ipaddress.ip_network("127.0.0.1/32"),
-    ipaddress.ip_network("10.0.0.0/8"),
-]
+
+def _load_trusted_proxies() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    raw = os.environ.get("TRUSTED_PROXY_CIDRS", "")
+    networks = []
+    for item in raw.split(","):
+        cidr = item.strip()
+        if cidr:
+            networks.append(ipaddress.ip_network(cidr, strict=False))
+    return networks
+
+
+TRUSTED_PROXIES = _load_trusted_proxies()
 
 
 def is_trusted_proxy(ip_str: str) -> bool:
