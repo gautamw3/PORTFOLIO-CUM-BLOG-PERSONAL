@@ -68,10 +68,10 @@ jobs:
               \"echo ===== STEP 5 : Collect Static Files =====\",
               \"$VENV_DIR/bin/python manage.py collectstatic --noinput\",
 
-              "echo ===== STEP 6 : Set Permissions For Log Files =====",
-              "sudo chown -R ubuntu:www-data /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs",
-              "sudo find /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs -type d -exec chmod 750 {} \\;",
-              "sudo find /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs -type f -exec chmod 640 {} \\;",
+              \"echo ===== STEP 6 : Set Permissions For Log Files =====\",
+              \"sudo chown -R ubuntu:www-data /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs\",
+              \"sudo find /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs -type d -exec chmod 2770 {} +\",
+              \"sudo find /home/ubuntu/apps/PORTFOLIO-CUM-BLOG-PERSONAL/logs -type f -exec chmod 660 {} +\",
 
               \"echo ===== STEP 7 : Restart Gunicorn =====\",
               \"sudo systemctl daemon-reload\",
