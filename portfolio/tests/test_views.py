@@ -247,6 +247,7 @@ def test_send_new_client_lead_mail(monkeypatch):
 @pytest.mark.django_db
 def test_contact_us_get_and_post(rf, rendered, monkeypatch, data_setup):
     monkeypatch.setattr(views, "send_new_client_lead_mail", lambda email_data: None)
+    monkeypatch.setattr(views, "validate_turnstile", lambda *args: {"success": False})
 
     get_request = rf.get("/contact_us/")
     get_request.user = data_setup.user
@@ -265,7 +266,7 @@ def test_contact_us_get_and_post(rf, rendered, monkeypatch, data_setup):
     )
     post_request.user = data_setup.user
     post_result = views.contact_us(post_request)
-    assert post_result["context"]["response"] in {"success", "error"}
+    assert post_result["context"]["response"] == "error"
 
 
 @pytest.mark.django_db

@@ -527,6 +527,7 @@ def contact_us(request):
                     context["response"] = "error"
             else:
                 logger.exception("SOME BOT ATTEMPTS OBSERVED!")
+                context["response"] = "error"
                 form = ContactUs()
         else:
             form = ContactUs()
