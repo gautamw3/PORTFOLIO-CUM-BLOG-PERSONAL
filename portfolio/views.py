@@ -483,7 +483,7 @@ def contact_us(request):
     """
     Render and process the contact-us form.
     """
-    
+
     turnstile_site_key = settings.TURNSTILE_SITE_KEY
     turnstile_secret_key = settings.TURNSTILE_SECRET_KEY
     template = "portfolio/contact_us.html"
@@ -504,9 +504,7 @@ def contact_us(request):
                 )
 
             # 3. Validate the token
-            validation = validate_turnstile(
-                token, turnstile_secret_key, remoteip
-            )
+            validation = validate_turnstile(token, turnstile_secret_key, remoteip)
 
             if validation["success"]:
                 form = ContactUs(request.POST, request.FILES)
