@@ -10,3 +10,5 @@ gunicorn
 pillow
 psycopg2-binary
 requests
+user-agents
+geoip2
