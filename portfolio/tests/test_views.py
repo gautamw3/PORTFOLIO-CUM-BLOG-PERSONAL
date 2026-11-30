@@ -287,13 +287,35 @@ def test_user_profile_details_branches(rf, rendered, data_setup):
         description="Project details",
         tools_and_technologies_used="Django, Python",
         project_start_date=date(2025, 1, 1),
+        project_end_date=date(2025, 3, 1),
+    )
+    later_ending_technical_project = TechnicalProject.objects.create(
+        project_name="Later Ending Portfolio",
+        domain="BFSI",
+        short_description="A later-ending portfolio project",
+        description="Later-ending project details",
+        tools_and_technologies_used="Django, Python",
+        project_start_date=date(2025, 1, 1),
+        project_end_date=date(2025, 6, 1),
+    )
+    newer_technical_project = TechnicalProject.objects.create(
+        project_name="Newer Portfolio",
+        domain="BFSI",
+        short_description="A newer portfolio project",
+        description="Newer project details",
+        tools_and_technologies_used="Django, Python",
+        project_start_date=date(2026, 1, 1),
     )
     success_request = rf.get(f"/user_profile_details/{data_setup.user.id}")
     success_request.user = data_setup.user
     success = views.user_profile_details(success_request, data_setup.user.id)
     assert success["template"] == "portfolio/profile_details.html"
     assert success["context"]["user_first_name"] == data_setup.user.first_name
-    assert success["context"]["technical_project_list"] == [technical_project]
+    assert success["context"]["technical_project_list"] == [
+        newer_technical_project,
+        later_ending_technical_project,
+        technical_project,
+    ]
 
     invalid_request = rf.post(f"/user_profile_details/{data_setup.user.id}")
     invalid_request.user = data_setup.user

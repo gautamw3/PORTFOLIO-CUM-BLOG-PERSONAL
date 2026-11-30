@@ -646,7 +646,11 @@ def user_profile_details(request, user_id=None):
             obj_resume = Resume.objects.filter(user_id=obj_portfolio_user.id).first()
             obj_social_media_links = get_social_media_links(obj_portfolio_user.id)
             skills = get_user_skills(obj_portfolio_user.id)
-            context["technical_project_list"] = list(TechnicalProject.objects.all())
+            context["technical_project_list"] = list(
+                TechnicalProject.objects.order_by(
+                    "-project_start_date", "-project_end_date"
+                )
+            )
             context["role"] = obj_portfolio_user.role
             context["profile_short_description"] = obj_portfolio_user.about
             context["mobile"] = obj_portfolio_user.mobile
