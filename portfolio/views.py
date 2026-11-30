@@ -13,13 +13,13 @@ from portfolio_cum_blog import settings
 from .constants import SUB_CLIENT_LEAD_EMAIL
 from .forms import ContactUs
 from .models import (
-    ClientProject,
     NewClient,
     PortfolioUser,
     PortfolioUserAddress,
     PortfolioUserSocialMediaLink,
     Resume,
     Review,
+    TechnicalProject,
     UserSkill,
 )
 from .utils import validate_turnstile
@@ -646,28 +646,7 @@ def user_profile_details(request, user_id=None):
             obj_resume = Resume.objects.filter(user_id=obj_portfolio_user.id).first()
             obj_social_media_links = get_social_media_links(obj_portfolio_user.id)
             skills = get_user_skills(obj_portfolio_user.id)
-            obj_client_projects = ClientProject.objects.filter(
-                user_id=obj_portfolio_user.id
-            )
-            client_project_list = []
-            for each_client_project in obj_client_projects:
-                obj_tools_and_tech = (
-                    each_client_project.tools_and_technologies_used.all()
-                )
-                tools_and_tech_list = [
-                    each_tool_and_tech.skill.category_item_name
-                    for each_tool_and_tech in obj_tools_and_tech
-                ]
-                client_project_list.append(
-                    {
-                        "project_title": each_client_project.project_title,
-                        "client_name": each_client_project.client_name,
-                        "project_url": each_client_project.project_url,
-                        "tools_and_technologies_used": tools_and_tech_list,
-                        "project_description": each_client_project.project_description,
-                    }
-                )
-            context["client_project_list"] = client_project_list
+            context["technical_project_list"] = list(TechnicalProject.objects.all())
             context["role"] = obj_portfolio_user.role
             context["profile_short_description"] = obj_portfolio_user.about
             context["mobile"] = obj_portfolio_user.mobile

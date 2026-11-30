@@ -115,30 +115,38 @@
             {% endfor %}
         </div>
 
-        <div class="profile-home-projects-shell">
-            <h3 class="mb-4">Client Projects</h3>
-            {% if client_project_list %}
+        <div class="profile-home-projects-shell mb-5">
+            <h3 class="mb-4">Technical Projects</h3>
+            {% if technical_project_list %}
             <div class="table-responsive">
                 <table class="table table-sm table-bordered table-hover align-middle profile-home-projects-table">
                     <thead class="text-center">
                         <tr>
-                            <th>Title</th>
-                            <th>Client</th>
-                            <th>URL</th>
+                            <th>Project</th>
+                            <th>Domain</th>
+                            <th>Summary</th>
                             <th>Technologies</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
                             <th>Description</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {% for each_project in client_project_list %}
+                        {% for each_project in technical_project_list %}
                         <tr>
-                            <td class="project-title">{{ each_project.project_title }}</td>
-                            <td>{{ each_project.client_name }}</td>
-                            <td class="text-center">
-                                <a href="{{ each_project.project_url }}" target="_blank" rel="noreferrer" class="project-link">Visit</a>
+                            <td class="project-title">{{ each_project.project_name }}</td>
+                            <td>{{ each_project.get_domain_display }}</td>
+                            <td>{{ each_project.short_description }}</td>
+                            <td class="project-tech">{{ each_project.tools_and_technologies_used }}</td>
+                            <td>{{ each_project.project_start_date|date:"M Y" }}</td>
+                            <td>
+                                {% if each_project.project_end_date %}
+                                    {{ each_project.project_end_date|date:"M Y" }}
+                                {% else %}
+                                    Present
+                                {% endif %}
                             </td>
-                            <td class="project-tech">{{ each_project.tools_and_technologies_used|join:", " }}</td>
-                            <td class="text-start project-description">{{ each_project.project_description|safe }}</td>
+                            <td class="text-start project-description">{{ each_project.description|safe }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -146,7 +154,7 @@
             </div>
             {% else %}
             <div class="profile-home-empty-state">
-                Client projects will be displayed here once available.
+                Technical projects will be displayed here once available.
             </div>
             {% endif %}
         </div>

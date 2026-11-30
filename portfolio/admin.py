@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from .models import (
     ClientLead,
-    ClientProject,
     NewClient,
     PortfolioUser,
     PortfolioUserAddress,
@@ -11,6 +10,7 @@ from .models import (
     Review,
     Skill,
     SkillCategory,
+    TechnicalProject,
     UserSkill,
 )
 
@@ -25,5 +25,5 @@ admin.site.register(Review)
 admin.site.register(NewClient)
 admin.site.register(PortfolioUserAddress)
 admin.site.register(ClientLead)
-admin.site.register(ClientProject)
+admin.site.register(TechnicalProject)
 admin.site.register(Resume)
