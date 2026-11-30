@@ -277,32 +277,40 @@ class ClientLead(models.Model):
         verbose_name_plural = "Client leads"
 
 
-class ClientProject(models.Model):
+class TechnicalProject(models.Model):
     """
-    Stores and manages all the information about the
-    client projects user has done so far
+    Stores technical projects managed through the admin
     """
 
-    user = models.ForeignKey(PortfolioUser, on_delete=models.CASCADE)
-    project_title = models.CharField(max_length=100)
-    client_name = models.CharField(max_length=100)
-    project_url = models.URLField(null=True, blank=True)
-    tools_and_technologies_used = models.ManyToManyField(
-        UserSkill, related_name="tools_and_technologies_used"
+    DOMAIN_CHOICES = (
+        ("", "Select Domain"),
+        ("BFSI", "BFSI"),
+        ("HEALTH_CARE_LIFE_SCIENCES", "Health Care & Life Sciences"),
+        ("RETAIL_E_COMMERCE", "Retail & E-Commerce"),
+        ("AUTOMOTIVE", "Automotive"),
+        ("AEROSPACE_MANUFACTURING", "Aerospace & Manufacturing"),
+        ("TELECOMMUNICATIONS_MEDIA", "Telecommunications & Media"),
+        ("EDTECH_GOVTECH_TRAVEL", "EdTech, GovTech & Travel"),
+        ("LAW", "Law"),
+        ("OTHERS", "Others"),
     )
-    project_description = CKEditor5Field(null=True, blank=True)
+
+    project_name = models.CharField(max_length=100)
+    domain = models.CharField(max_length=30, choices=DOMAIN_CHOICES)
+    short_description = models.CharField(max_length=255)
+    description = CKEditor5Field()
+    tools_and_technologies_used = models.TextField()
+    project_start_date = models.DateField()
+    project_end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return (
-            f"{self.user.user.first_name} {self.user.user.first_name} | "
-            f"{self.project_title} | {self.client_name}"
-        )
+        return self.project_name
 
     class Meta:
-        verbose_name = "Client project"
-        verbose_name_plural = "Client projects"
+        verbose_name = "Technical Project"
+        verbose_name_plural = "Technical Projects"
 
 
 class Resume(models.Model):

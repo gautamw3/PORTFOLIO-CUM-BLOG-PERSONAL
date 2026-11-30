@@ -3,7 +3,6 @@ from django.contrib.auth.models import User
 
 from portfolio.models import (
     ClientLead,
-    ClientProject,
     NewClient,
     PortfolioUser,
     PortfolioUserAddress,
@@ -11,6 +10,7 @@ from portfolio.models import (
     Review,
     Skill,
     SkillCategory,
+    TechnicalProject,
     UserSkill,
 )
 
@@ -187,50 +187,18 @@ def test_client_lead():
 
 
 @pytest.mark.django_db
-def test_client_project():
-    user = User.objects.create(
-        username="testuser",
-        first_name="Test",
-        last_name="User",
-        email="someone@example.com",
+def test_technical_project():
+    project = TechnicalProject.objects.create(
+        project_name="Portfolio",
+        domain="BFSI",
+        short_description="A personal portfolio website",
+        description="A site to showcase projects and skills.",
+        tools_and_technologies_used="Django, Python, PostgreSQL",
+        project_start_date="2025-01-01",
+        project_end_date="2025-02-01",
     )
-    portfolio_user = PortfolioUser.objects.create(
-        user=user,
-        role="Developer",
-        profile_short_description="Short description",
-        mobile="1234567890",
-        heading="Test Heading",
-        headline="Test Headline",
-        about="This is a test about section.",
-        profile_photo="path/to/photo.jpg",
-        work_days="1",
-        work_shift="1",
-    )
-    portfolio_user_skill = UserSkill.objects.create(
-        user=user,
-        skill_category=SkillCategory.objects.create(
-            category_name="Programming Languages"
-        ),
-        skill=Skill.objects.create(
-            skill_category=SkillCategory.objects.create(
-                category_name="Programming Languages"
-            ),
-            category_item_name="Python",
-        ),
-        summary="Experienced in Python programming",
-        rating_out_of_five=4.5,
-        total_experience_in_year=5,
-        last_used="2023-10-01",
-    )
-    client_project = ClientProject.objects.create(
-        user=portfolio_user,
-        project_title="Test Project",
-        client_name="Test Client",
-        project_url="http://example.com/project",
-        project_description="This is a test project description.",
-    )
-    client_project.tools_and_technologies_used.set([portfolio_user_skill])
 
-    assert client_project.user == portfolio_user
-    assert client_project.project_title == "Test Project"
-    assert client_project.client_name == "Test Client"
+    assert str(project) == "Portfolio"
+    assert project.get_domain_display() == "BFSI"
+    assert project.created_at is not None
+    assert project.updated_at is not None

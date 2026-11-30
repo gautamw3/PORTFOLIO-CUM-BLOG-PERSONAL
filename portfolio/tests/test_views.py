@@ -8,7 +8,6 @@ from django.test import RequestFactory
 
 from portfolio import views
 from portfolio.models import (
-    ClientProject,
     NewClient,
     PortfolioUser,
     PortfolioUserAddress,
@@ -17,6 +16,7 @@ from portfolio.models import (
     Review,
     Skill,
     SkillCategory,
+    TechnicalProject,
     UserSkill,
 )
 
@@ -94,15 +94,6 @@ def data_setup(db, monkeypatch):
         user=portfolio_user,
         resume_file="portfolio/resume/base_resume.pdf",
     )
-    project = ClientProject.objects.create(
-        user=portfolio_user,
-        project_title="Project A",
-        client_name="Client A",
-        project_url="https://example.com/project-a",
-        project_description="Project description",
-    )
-    project.tools_and_technologies_used.set([user_skill])
-
     monkeypatch.setattr(views.settings, "DEFAULT_USER", user.id)
 
     return SimpleNamespace(
@@ -289,11 +280,20 @@ def test_about_me_and_user_portfolio(rf, rendered, data_setup):
 
 @pytest.mark.django_db
 def test_user_profile_details_branches(rf, rendered, data_setup):
+    technical_project = TechnicalProject.objects.create(
+        project_name="Portfolio",
+        domain="BFSI",
+        short_description="A portfolio project",
+        description="Project details",
+        tools_and_technologies_used="Django, Python",
+        project_start_date=date(2025, 1, 1),
+    )
     success_request = rf.get(f"/user_profile_details/{data_setup.user.id}")
     success_request.user = data_setup.user
     success = views.user_profile_details(success_request, data_setup.user.id)
     assert success["template"] == "portfolio/profile_details.html"
     assert success["context"]["user_first_name"] == data_setup.user.first_name
+    assert success["context"]["technical_project_list"] == [technical_project]
 
     invalid_request = rf.post(f"/user_profile_details/{data_setup.user.id}")
     invalid_request.user = data_setup.user
