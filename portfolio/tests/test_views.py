@@ -121,6 +121,39 @@ def test_helper_functions(data_setup):
 
 
 @pytest.mark.django_db
+def test_get_user_skills_sorts_by_rating_without_changing_progress_colors(data_setup):
+    skill_category = data_setup.user_skill.skill_category
+    for skill_name, rating in (("Go", "5"), ("Rust", "2")):
+        skill = Skill.objects.create(
+            skill_category=skill_category,
+            category_item_name=skill_name,
+            category_item_image=f"portfolio/skill_images/{skill_name.lower()}.png",
+        )
+        UserSkill.objects.create(
+            user=data_setup.user,
+            skill_category=skill_category,
+            skill=skill,
+            summary=f"Experienced in {skill_name}",
+            description=f"{skill_name} description",
+            rating_out_of_five=rating,
+            total_experience_in_year="5",
+            last_used=date(2025, 1, 1),
+        )
+
+    skills = views.get_user_skills(data_setup.user.id)["Programming languages"]
+    ratings_and_colors = [
+        (
+            skill_data["rating_out_of_five"],
+            skill_data["progress_bar_color"],
+        )
+        for skill in skills
+        for skill_data in skill.values()
+    ]
+
+    assert ratings_and_colors == [(100, 1), (80, 7), (40, 3)]
+
+
+@pytest.mark.django_db
 def test_get_social_media_links_branches(data_setup):
     existing = views.get_social_media_links(data_setup.portfolio_user.id)
     assert existing is not None

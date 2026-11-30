@@ -82,7 +82,9 @@ def get_user_skills(user_id):
     Build the categorized skill payload for a given user.
     """
     test_flag = False
-    obj_user_skills = UserSkill.objects.filter(user__id=user_id)
+    obj_user_skills = UserSkill.objects.filter(user__id=user_id).order_by(
+        "-rating_out_of_five"
+    )
     skills = {}
     for each_item in obj_user_skills:
         rating = int(each_item.get_rating_out_of_five_display())
