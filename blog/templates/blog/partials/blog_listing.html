@@ -1,0 +1,48 @@
+<header>
+  <div class="blog-kicker">GAUTAMTALKSTECH · TECHNICAL INSIGHTS</div>
+  <h1>{% if selected_category %}{{ selected_category.name }} Insights{% else %}Insights for Curious Minds{% endif %}</h1>
+  <p class="blog-intro">Clear, practical guides for the bugs, decisions, and patterns Python developers run into every day. Browse a category or open an article to explore the details.</p>
+</header>
+
+<nav class="category-bar" aria-label="Filter articles by category">
+  <a class="category-pill{% if not selected_category %} is-active{% endif %}" href="{% url 'gtm_blog' %}"{% if not selected_category %} aria-current="page"{% endif %}>
+    All articles
+  </a>
+  {% for category in categories %}
+    <a class="category-pill{% if selected_category and selected_category.pk == category.pk %} is-active{% endif %}" href="{% url 'gtm_blog' %}?category={{ category.slug }}"{% if selected_category and selected_category.pk == category.pk %} aria-current="page"{% endif %}>
+      {{ category.name }} <span class="category-count">{{ category.published_count }}</span>
+    </a>
+  {% endfor %}
+</nav>
+
+<div id="blog-results">
+  {% if posts %}
+    <section class="post-grid" aria-label="Published articles">
+      {% for post in posts %}
+        <article class="post-card">
+          <span class="post-category">{{ post.category.name }}</span>
+          <h2><a href="{% url 'blog_article' post.slug %}">{{ post.title }}</a></h2>
+          <p>{{ post.excerpt }}</p>
+          {% if post.tags.all %}
+            <ul class="post-tags" aria-label="Article topics">
+              {% for tag in post.tags.all %}
+                <li><span class="post-tag">{{ tag.name }}</span></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          <footer class="post-card-footer">
+            <span>
+              {% if post.published_at %}{{ post.published_at|date:"M j, Y" }}{% else %}Recently published{% endif %}
+              · {{ post.read_time_minutes }} min read
+            </span>
+            <a class="read-link" href="{% url 'blog_article' post.slug %}" aria-label="Read {{ post.title }}">Read article <span aria-hidden="true">→</span></a>
+          </footer>
+        </article>
+      {% endfor %}
+    </section>
+  {% elif selected_category %}
+    <p class="empty-state">There are no published articles in {{ selected_category.name }} yet.</p>
+  {% else %}
+    <p class="empty-state">New articles are on the way. Please check back soon.</p>
+  {% endif %}
+</div>
