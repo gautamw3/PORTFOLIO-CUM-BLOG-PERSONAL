@@ -260,9 +260,13 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     home_response = client.get("/")
     portfolio_response = client.get("/portfolio/")
     details_response = client.get(canonical_path)
+    contact_response = client.get(reverse("contact_us"))
+    about_response = client.get(reverse("about_me"))
 
     assert home_response.status_code == 200
     assert portfolio_response.status_code == 200
+    assert contact_response.status_code == 200
+    assert about_response.status_code == 200
     assert b"/static/portfolio/css/home.css" in home_response.content
     assert (
         b"/static/portfolio/js/profile_details.js"
@@ -273,6 +277,13 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     assert details_response.status_code == 200
     assert b"Programming languages" in details_response.content
     assert b"<h2>Python</h2>" in details_response.content
+    assert b"data-review-carousel" not in home_response.content
+    assert b"data-review-carousel" not in portfolio_response.content
+    assert b"data-review-carousel" not in details_response.content
+    assert b"data-review-carousel" not in about_response.content
+    assert b"data-review-carousel" not in contact_response.content
+    profile_response = Client().get(reverse("user_profile_details"))
+    assert b"data-review-carousel" not in profile_response.content
     assert (
         f'<link rel="canonical" href="http://testserver{canonical_path}">'
         in details_response.content.decode()
@@ -291,6 +302,11 @@ def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
 
         assert response.status_code == 200
         assert b"Request a resume" in response.content
+        if route_name == "index":
+            assert b"home-resume-callout" in response.content
+            assert response.content.index(b"Read More") < response.content.index(
+                b"Request a resume"
+            )
         assert b"Download Resume" not in response.content
         assert b'src="#"' not in response.content
         assert (
@@ -303,6 +319,24 @@ def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
     response = client.get(reverse("index"))
     assert response.status_code == 200
     assert b"Request a resume" in response.content
+
+
+@pytest.mark.django_db
+def test_home_about_section_and_resume_card_render_in_order(data_setup):
+    response = Client().get(reverse("index"))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert "Need a premium build?" not in content
+    assert 'class="glass p-4 h-100">' in content
+    assert 'class="glass home-resume-callout"' in content
+    assert 'class="btn btn-ghost home-resume-button">Download Resume</a>' in content
+    assert (
+        content.index("About Me")
+        < content.index("Read More")
+        < content.index("home-resume-callout")
+        < content.index("Download Resume")
+    )
 
 
 def test_previous_encrypted_skill_references_are_still_decodable():

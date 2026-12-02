@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from .models import ServicePage
+from .models import Review, ServicePage
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("reviewer_name", "reviewer_rating", "created_at")
+    list_filter = ("reviewer_rating",)
+    search_fields = ("reviewer_name", "review_description")
+    readonly_fields = ("created_at", "updated_at")
+    exclude = ("edit_token_hash", "edit_token_expires_at")
 
 
 @admin.register(ServicePage)

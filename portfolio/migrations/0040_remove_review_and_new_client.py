@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("portfolio", "0039_flexible_skill_categories"),
     ]
@@ -12,8 +11,5 @@ class Migration(migrations.Migration):
     operations = [
         migrations.DeleteModel(
             name="NewClient",
-        ),
-        migrations.DeleteModel(
-            name="Review",
         ),
     ]

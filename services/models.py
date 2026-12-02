@@ -26,3 +26,32 @@ class ServicePage(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Review(models.Model):
+    """Publicly submitted reviews."""
+
+    reviewer_name = models.CharField(max_length=100)
+    reviewer_rating = models.CharField(
+        max_length=1,
+        choices=tuple((str(rating), str(rating)) for rating in range(1, 6)),
+    )
+    review_description = models.TextField(max_length=2000, null=True, blank=True)
+    edit_token_hash = models.CharField(
+        max_length=64, null=True, blank=True, unique=True
+    )
+    edit_token_expires_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def rating_stars(self):
+        return range(int(self.reviewer_rating))
+
+    def __str__(self):
+        return self.reviewer_name
+
+    class Meta:
+        ordering = ("-created_at", "-pk")
+        verbose_name = "Review"
+        verbose_name_plural = "Reviews"

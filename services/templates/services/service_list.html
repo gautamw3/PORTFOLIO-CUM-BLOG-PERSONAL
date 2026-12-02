@@ -2,7 +2,10 @@
 {% load static %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}Practical software development, Python and Django delivery, application support, and modernization for teams that need reliable technology.{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'services/css/service_list.css' %}">{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'services/css/service_list.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/reviews.css' %}">
+{% endblock %}
 {% block pagecontent %}
 
 <main class="services-page">
@@ -40,5 +43,7 @@
       </div>
     </div>
   </section>
+  {% include "services/reviews_section.html" %}
 </main>
 {% endblock %}
+{% block page_scripts %}<script src="{% static 'services/js/reviews.js' %}" defer></script>{% endblock %}
