@@ -1,0 +1,130 @@
+{% extends 'portfolio/base_templates/base.html' %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'blog/css/article_detail.css' %}">{% endblock %}
+{% block page_scripts %}<script src="{% static 'blog/js/article_detail.js' %}" defer></script>{% endblock %}
+{% block pagecontent %}
+
+<main class="blog-article">
+  <div class="article-wrap">
+    <a class="article-back" href="{% url 'gtm_blog' %}"><span aria-hidden="true">←</span> All articles</a>
+    <header class="article-hero">
+      <a class="article-category" href="{% url 'gtm_blog' %}?category={{ post.category.slug }}">{{ post.category.name }}</a>
+      <h1>{{ post.title }}</h1>
+      <p class="article-excerpt">{{ post.excerpt }}</p>
+      {% if post.tags.all %}
+        <ul class="article-tags" aria-label="Article topics">
+          {% for tag in post.tags.all %}
+            <li><span class="article-tag">{{ tag.name }}</span></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div class="article-meta">
+        <span>Gautam Kumar</span>
+        <span>{% if post.published_at %}{{ post.published_at|date:"M j, Y" }}{% else %}Recently published{% endif %}</span>
+        <span>{{ post.read_time_minutes }} min read</span>
+      </div>
+    </header>
+
+    <div class="article-layout">
+      <article class="article-content">
+        {{ post.content|safe }}
+
+        <section class="comments" id="comments" aria-labelledby="comments-title">
+          <h2 id="comments-title">Join the discussion <span class="comment-count" aria-label="{{ comments|length }} approved comments">{{ comments|length }}</span></h2>
+          <p class="comments-intro">Questions and thoughtful insights are welcome. Comments are reviewed before they appear publicly.</p>
+
+          {% for message in messages %}
+            <div class="blog-message{% if message.tags == 'error' %} error{% endif %}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+          {% endfor %}
+
+          {% if comments %}
+            <div class="comment-list">
+              {% for comment in comments %}
+                <article class="comment-item">
+                  <h3>{{ comment.name }}</h3>
+                  <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j, Y" }}</time>
+                  <p>{{ comment.body }}</p>
+                  {% if comment.replies.all %}
+                    <div class="comment-replies" aria-label="Author replies">
+                      {% for reply in comment.replies.all %}
+                        <article class="author-reply">
+                          <div class="author-reply-header">
+                            <strong>{{ reply.author_name }}</strong>
+                            <span class="author-badge">Author</span>
+                            <time datetime="{{ reply.created_at|date:'c' }}">{{ reply.created_at|date:"M j, Y" }}</time>
+                          </div>
+                          <p>{{ reply.body }}</p>
+                        </article>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="comment-empty">No comments yet. Start the conversation.</p>
+          {% endif %}
+
+          {% if commenting_enabled %}
+            <form class="comment-form" method="post" action="{% url 'blog_article' post.slug %}#comments" data-async-form>
+              {% csrf_token %}
+              <div class="field-full async-form-feedback" data-async-feedback role="status" aria-live="polite" hidden></div>
+              {% if comment_form.non_field_errors %}
+                <div class="blog-message error field-full" role="alert">{{ comment_form.non_field_errors }}</div>
+              {% endif %}
+              <div class="field">
+                <label for="{{ comment_form.name.id_for_label }}">Name</label>
+                {{ comment_form.name }}
+                {% for error in comment_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="field">
+                <label for="{{ comment_form.email.id_for_label }}">Email</label>
+                {{ comment_form.email }}
+                {% for error in comment_form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+              </div>
+              <div class="field field-full">
+                <label for="{{ comment_form.body.id_for_label }}">Comment</label>
+                {{ comment_form.body }}
+                {% for error in comment_form.body.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+              </div>
+              <p class="form-help">Your email is used for moderation and will not be displayed publicly.</p>
+              <div class="turnstile-wrap">
+                <p class="turnstile-help">Complete the security check before submitting.</p>
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div>
+              </div>
+              <button type="submit" class="submit-comment">Submit comment</button>
+            </form>
+          {% else %}
+            <p class="captcha-unavailable" role="status">Commenting is temporarily unavailable. Please try again later.</p>
+          {% endif %}
+        </section>
+      </article>
+
+      <aside class="article-aside-card" aria-labelledby="related-reads-title">
+        <h2 id="related-reads-title">Related reads</h2>
+        {% if related_posts %}
+          <div class="related-list">
+            {% for related_post in related_posts %}
+              <a class="related-card" href="{% url 'blog_article' related_post.slug %}">
+                <h3>{{ related_post.title }}</h3>
+                <p class="related-card-summary">{{ related_post.excerpt }}</p>
+                {% if related_post.tags.all %}
+                  <span class="related-tags" aria-label="Topics">
+                    {% for tag in related_post.tags.all %}
+                      <span class="related-tag">{{ tag.name }}</span>
+                    {% endfor %}
+                  </span>
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="related-empty">More articles are on the way. Explore all posts to keep reading.</p>
+          <a class="article-back" href="{% url 'gtm_blog' %}">Browse all articles <span aria-hidden="true">→</span></a>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</main>
+{% endblock %}

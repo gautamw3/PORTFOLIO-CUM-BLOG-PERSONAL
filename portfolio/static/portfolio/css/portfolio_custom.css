@@ -572,6 +572,13 @@ a:hover {
   flex-direction: column;
 }
 
+.site-footer-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
 .about-home-photo-wrap {
   width: 100%;
 }
@@ -583,6 +590,18 @@ a:hover {
   object-position: center top;
   border-radius: 14px;
   border: 1px solid rgba(148, 163, 184, 0.36);
+}
+
+.about-home-photo-placeholder {
+  display: grid;
+  height: 360px;
+  place-items: center;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  border-radius: 14px;
+  color: #1e3a8a;
+  background: linear-gradient(145deg, #eaf0ff, #f8fbff);
+  font-size: 4rem;
+  font-weight: 800;
 }
 
 .about-home-photo-cta {
@@ -763,6 +782,18 @@ a:hover {
   height: 220px;
   object-fit: cover;
   border-radius: 12px;
+}
+
+.profile-home-photo-frame .profile-photo-placeholder {
+  display: grid;
+  width: 100%;
+  height: 220px;
+  place-items: center;
+  border-radius: 12px;
+  color: #1e3a8a;
+  background: linear-gradient(145deg, #eaf0ff, #f8fbff);
+  font-size: 3rem;
+  font-weight: 800;
 }
 
 .profile-home-photo-cta {
@@ -1324,6 +1355,10 @@ a:hover {
     object-position: center top;
   }
 
+  .about-home-photo-placeholder {
+    height: 360px;
+  }
+
   .about-home-social-rail {
     width: 100%;
     margin-top: 0.8rem;
@@ -1352,6 +1387,10 @@ a:hover {
   }
 
   .profile-home-photo-frame img {
+    height: 190px;
+  }
+
+  .profile-home-photo-frame .profile-photo-placeholder {
     height: 190px;
   }
 
@@ -1417,5 +1456,9 @@ a:hover {
   .about-home-mini-photo {
     height: 300px;
     object-position: center top;
+  }
+
+  .about-home-photo-placeholder {
+    height: 300px;
   }
 }

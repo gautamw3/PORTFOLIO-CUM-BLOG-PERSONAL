@@ -1,7 +1,8 @@
 {% extends 'portfolio/base_templates/base.html' %}
-{% block title %} {{ page_title }} {% endblock %}
-{% block pagecontent %}
 {% load static %}
+{% block title %} {{ page_title }} {% endblock %}
+{% block page_scripts %}<script src="{% static 'portfolio/js/profile_details.js' %}" defer></script>{% endblock %}
+{% block pagecontent %}
 
 <!--================ Start Profile Banner Area =================-->
 <section class="banner_area modern-banner">
@@ -41,11 +42,19 @@
         <div class="profile-shell profile-home-shell mb-5">
 			<div class="profile-home-topline">
 				<div class="profile-home-photo-frame">
-					<img src="{{ profile_photo }}" alt="{{ user_first_name }}" title="{{ user_first_name }}">
+					{% if profile_photo %}
+					<img src="{{ profile_photo }}" alt="Portrait of {{ user_first_name|default:'the portfolio owner' }}" title="{{ user_first_name|default:'the portfolio owner' }}">
+					{% else %}
+					<div class="profile-photo-placeholder" aria-hidden="true">{{ user_first_name|default:"G"|slice:":1"|upper }}</div>
+					{% endif %}
                         <div class="profile-home-photo-cta">
+                            {% if resume_url %}
                             <a href="{{ resume_url }}" target="_blank" rel="noreferrer" class="btn btn-outline-primary btn-block">
                                 Download Resume
                             </a>
+                            {% else %}
+                            <a href="{% url 'contact_us' %}" class="btn btn-outline-primary btn-block">Request a resume</a>
+                            {% endif %}
                         </div>
 				</div>
 				<div class="profile-home-topmeta">
@@ -62,12 +71,14 @@
 								<span>{{ email }}</span>
 							</div>
 						</div>
+						{% if github or linkedin or tweeter or instagram %}
 						<ul class="list-inline social_details profile-home-social">
-							<li class="list-inline-item"><a href="{{ github }}" target="_blank" rel="noreferrer"><i class="fa-brands fa-github"></i></a></li>
-							<li class="list-inline-item"><a href="{{ linkedin }}" target="_blank" rel="noreferrer"><i class="fa-brands fa-linkedin"></i></a></li>
-							<li class="list-inline-item"><a href="{{ tweeter }}" target="_blank" rel="noreferrer"><i class="fa-brands fa-twitter"></i></a></li>
-							<li class="list-inline-item"><a href="{{ instagram }}" target="_blank" rel="noreferrer"><i class="fa-brands fa-instagram"></i></a></li>
+							{% if github %}<li class="list-inline-item"><a href="{{ github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a></li>{% endif %}
+							{% if linkedin %}<li class="list-inline-item"><a href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a></li>{% endif %}
+							{% if tweeter %}<li class="list-inline-item"><a href="{{ tweeter }}" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a></li>{% endif %}
+							{% if instagram %}<li class="list-inline-item"><a href="{{ instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a></li>{% endif %}
 						</ul>
+						{% endif %}
 					</div>
 				</div>
 			</div>
@@ -97,12 +108,12 @@
                                 {% for key_one, value_one in each_value.items %}
                                     <tr>
                                     <td class="text-start profile-home-tech-cell">
-                                        <img src="{{ value_one.logo }}" alt="{{ key_one }}"> {{ key_one }}
+                                        <img src="{{ value_one.logo }}" alt="" aria-hidden="true"> {{ key_one }}
                                         </td>
                                         <td>{{ value_one.total_experience_in_year }}</td>
                                         <td>
                                         <div class="progress profile-home-progress">
-                                            <div class="progress-bar profile-home-progress-bar" role="progressbar" style="width: {{ value_one.rating_out_of_five }}%;" aria-valuenow="{{ value_one.rating_out_of_five }}" aria-valuemin="0" aria-valuemax="100">{{ value_one.rating_out_of_five }}%</div>
+                                            <div class="progress-bar profile-home-progress-bar" role="progressbar" aria-valuenow="{{ value_one.rating_out_of_five }}" aria-valuemin="0" aria-valuemax="100">{{ value_one.rating_out_of_five }}%</div>
                                             </div>
                                         </td>
                                     </tr>

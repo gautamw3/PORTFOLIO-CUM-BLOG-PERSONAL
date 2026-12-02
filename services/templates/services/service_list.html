@@ -1,0 +1,44 @@
+{% extends "portfolio/base_templates/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}Practical software development, Python and Django delivery, application support, and modernization for teams that need reliable technology.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'services/css/service_list.css' %}">{% endblock %}
+{% block pagecontent %}
+
+<main class="services-page">
+  <section class="services-hero">
+    <div class="container">
+      <span class="services-kicker">Software development &amp; engineering support</span>
+      <h1>Build, improve, and maintain software with confidence.</h1>
+      <p>Practical engineering for businesses that need dependable software and for teams that want a thoughtful partner—from a new application to the systems they already rely on.</p>
+    </div>
+  </section>
+
+  <section class="services-section">
+    <div class="container">
+      <div class="services-grid">
+        {% for service in services %}
+          <article class="service-card">
+            <span class="service-number">0{{ forloop.counter|stringformat:"s" }}</span>
+            <h2>{{ service.title }}</h2>
+            <p>{{ service.summary }}</p>
+            <a class="service-link" href="{{ service.get_absolute_url }}">Explore the service <span aria-hidden="true">→</span></a>
+          </article>
+        {% empty %}
+          <p>Service information is being updated. Please check back soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="services-section pt-0" id="service-contact">
+    <div class="container">
+      <div class="services-contact">
+        <h2>Tell me what you’re working on</h2>
+        <p>Share the goal, the current challenge, and any timing or constraints. I’ll review the details and follow up.</p>
+        {% include "portfolio/contact_form.html" %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

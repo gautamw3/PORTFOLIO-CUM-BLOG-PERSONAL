@@ -25,6 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-ci-placeholder")
+SKILL_ID_FERNET_KEY = os.environ.get("SKILL_ID_FERNET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = str(os.environ.get("DEBUG", "0")) == "1"
@@ -82,6 +83,7 @@ else:
 INSTALLED_APPS = [
     "portfolio.apps.PortfolioConfig",
     "blog.apps.BlogConfig",
+    "services.apps.ServicesConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",

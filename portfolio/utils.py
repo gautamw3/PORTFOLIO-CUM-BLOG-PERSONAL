@@ -1,4 +1,25 @@
+import base64
+import hashlib
+
 import requests
+from django.conf import settings
+from cryptography.fernet import Fernet, InvalidToken
+
+
+def _legacy_skill_reference_key():
+    key_material = getattr(settings, "SKILL_ID_FERNET_KEY", None) or settings.SECRET_KEY
+    digest = hashlib.sha256(str(key_material).encode("utf-8")).digest()
+    return base64.urlsafe_b64encode(digest)
+
+
+def decrypt_legacy_skill_id(encrypted_skill_id):
+    try:
+        plain_value = Fernet(_legacy_skill_reference_key()).decrypt(
+            encrypted_skill_id.encode("ascii")
+        )
+        return int(plain_value.decode("utf-8"))
+    except (InvalidToken, ValueError, UnicodeError, AttributeError):
+        raise ValueError("Invalid technology reference")
 
 
 def validate_turnstile(token, secret, remoteip=None):

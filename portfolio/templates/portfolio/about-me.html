@@ -30,26 +30,36 @@
 			<div class="col-lg-4 mb-4 mb-lg-0">
 				<div class="about-home-mini-card h-100">
 					<div class="about-home-photo-wrap">
+						{% if profile_photo %}
 						<img
 							class="about-home-mini-photo"
 							src="{{ profile_photo }}"
-							alt="{{ request.user.first_name }}"
-							title="{{ request.user.first_name }}"
+							alt="Portrait of {{ user_first_name|default:'the portfolio owner' }}"
+							title="{{ user_first_name|default:'the portfolio owner' }}"
 						>
+						{% else %}
+						<div class="about-home-photo-placeholder" aria-hidden="true">{{ user_first_name|default:"G"|slice:":1"|upper }}</div>
+						{% endif %}
 					</div>
 					<div class="about-home-role-script">{{ role|default:"Role / Designation" }}</div>
+					{% if github or linkedin or tweeter or instagram %}
 					<div class="about-home-social-rail">
 						<ul class="mb-0 about-home-social-vertical">
-							<li><a href="{{ github }}" target="_blank" rel="noreferrer" class="social-link"><i class="fa-brands fa-github"></i></a></li>
-							<li><a href="{{ linkedin }}" target="_blank" rel="noreferrer" class="social-link"><i class="fa-brands fa-linkedin-in"></i></a></li>
-							<li><a href="{{ tweeter }}" target="_blank" rel="noreferrer" class="social-link"><i class="fa-brands fa-twitter"></i></a></li>
-							<li><a href="{{ instagram }}" target="_blank" rel="noreferrer" class="social-link"><i class="fa-brands fa-instagram"></i></a></li>
+							{% if github %}<li><a href="{{ github }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a></li>{% endif %}
+							{% if linkedin %}<li><a href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a></li>{% endif %}
+							{% if tweeter %}<li><a href="{{ tweeter }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="X (Twitter)"><i class="fa-brands fa-twitter" aria-hidden="true"></i></a></li>{% endif %}
+							{% if instagram %}<li><a href="{{ instagram }}" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a></li>{% endif %}
 						</ul>
 					</div>
+					{% endif %}
 					<div class="about-home-photo-cta">
+						{% if resume_url %}
 						<a href="{{ resume_url }}" target="_blank" rel="noreferrer" class="btn btn-outline-primary btn-block">
 							Download Resume
 						</a>
+						{% else %}
+						<a href="{% url 'contact_us' %}" class="btn btn-outline-primary btn-block">Request a resume</a>
+						{% endif %}
 					</div>
 				</div>
 			</div>

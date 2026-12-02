@@ -1,4 +1,4 @@
-# Portfolio Cum Blog (Django)
+# gautamtalkstech (Django)
 
 A personal portfolio and blog platform built with Django. The project contains a public portfolio experience, client lead capture flow, and admin-managed content.
 

@@ -1,118 +1,8 @@
 {% extends 'portfolio/base_templates/base.html' %}
 {% load static %}
 {% block title %} {{ page_title }} {% endblock %}
-
+{% block page_styles %}<link rel="stylesheet" href="{% static 'portfolio/css/home.css' %}">{% endblock %}
 {% block pagecontent %}
-<style>
-  .premium-home {
-    --bg: #f8fbff;
-    --bg-soft: #eef4ff;
-    --surface: rgba(255, 255, 255, 0.92);
-    --surface-strong: rgba(255, 255, 255, 0.96);
-    --text: #0f172a;
-    --muted: #64748b;
-    --accent: #2563eb;
-    --accent-2: #0ea5e9;
-    --radius: 22px;
-    --shadow: 0 22px 54px rgba(15, 23, 42, 0.1);
-    background:
-      radial-gradient(900px 400px at 10% -10%, rgba(37,99,235,.14), transparent 45%),
-      radial-gradient(700px 400px at 100% 10%, rgba(14,165,233,.12), transparent 50%),
-      linear-gradient(160deg, var(--bg), var(--bg-soft));
-    color: var(--text);
-  }
-
-  .premium-home .section-wrap { padding: 92px 0; }
-  .premium-home .glass {
-    background: var(--surface);
-    border: 1px solid rgba(226,232,240,.95);
-    border-radius: var(--radius);
-    backdrop-filter: blur(14px);
-    box-shadow: var(--shadow);
-  }
-
-  .hero {
-    min-height: calc(100vh - 88px);
-    display: flex;
-    align-items: center;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.4rem, 6vw, 5rem);
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    font-weight: 900;
-    margin-bottom: 1rem;
-  }
-
-  .hero p { color: var(--muted); font-size: 1.06rem; max-width: 640px; }
-  .pill {
-    display: inline-flex;
-    gap: .4rem;
-    align-items: center;
-    padding: .45rem .85rem;
-    border-radius: 999px;
-    border: 1px solid rgba(148,163,184,.35);
-    background: rgba(255,255,255,.75);
-    color: #334155;
-    font-size: .83rem;
-    margin-bottom: 1rem;
-  }
-
-  .hero-ctas .btn { border-radius: 999px; font-weight: 700; padding: .82rem 1.25rem; }
-  .btn-brand {
-    border: 0;
-    color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  }
-  .btn-ghost {
-    color: #1e3a8a;
-    border: 1px solid rgba(37,99,235,.25);
-    background: rgba(37,99,235,.08);
-  }
-
-  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 26px; }
-  .stat { padding: 16px; text-align: center; }
-  .stat h3 { margin: 0; font-size: 1.55rem; font-weight: 800; }
-  .stat p { margin: 0; color: var(--muted); font-size: .9rem; }
-
-  .card-premium { padding: 20px; height: 100%; }
-  .card-premium img { width: 54px; height: 54px; object-fit: contain; margin-bottom: 12px; }
-  .card-premium h5 { margin-bottom: 4px; font-weight: 700; }
-  .card-premium small { color: var(--muted); }
-
-  .about-box img {
-    width: 100%;
-    border-radius: 16px;
-    object-fit: cover;
-    border: 1px solid rgba(255,255,255,.16);
-  }
-
-  .profile-role-script {
-    margin-top: 0.9rem;
-    text-align: center;
-    font-family: "Brush Script MT", "Lucida Handwriting", "Segoe Script", cursive;
-    font-size: clamp(1.35rem, 2.4vw, 1.95rem);
-    color: #1e3a8a;
-    letter-spacing: 0.02em;
-    line-height: 1.2;
-    font-weight: 600;
-  }
-
-  .testimonial {
-    padding: 22px;
-    border-left: 3px solid rgba(56,189,248,.8);
-    color: #334155;
-  }
-
-  .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
-  .section-head p { color: var(--muted); max-width: 700px; }
-
-  @media (max-width: 991px) {
-    .stats-grid { grid-template-columns: 1fr; }
-    .hero { min-height: auto; padding-top: 42px; padding-bottom: 24px; }
-  }
-</style>
 
 <div class="premium-home">
   <!-- HERO -->
@@ -124,7 +14,7 @@
           <h1>Designing elite digital products that perform.</h1>
           <p>{{ profile_short_description }}</p>
 
-          <div class="hero-ctas mt-4 d-flex flex-wrap" style="gap:12px">
+          <div class="hero-ctas mt-4 d-flex flex-wrap">
             <a href="{% url 'user_portfolio' %}" class="btn btn-brand">Explore Portfolio</a>
             <a href="mailto:{{ email }}" class="btn btn-ghost">Book a Discovery Call</a>
           </div>
@@ -138,7 +28,11 @@
 
         <div class="col-lg-5">
           <div class="glass p-3 about-box">
-            <img src="{{ profile_photo }}" alt="{{ request.user.first_name|default:'Profile' }}">
+            {% if profile_photo %}
+              <img src="{{ profile_photo }}" alt="Portrait of {{ user_first_name|default:'the portfolio owner' }}">
+            {% else %}
+              <div class="profile-photo-placeholder" aria-hidden="true">{{ user_first_name|default:"G"|slice:":1"|upper }}</div>
+            {% endif %}
             <div class="profile-role-script">{{ role|default:"Role / Designation" }}</div>
           </div>
         </div>
@@ -159,9 +53,9 @@
           {% for each_value in values %}
             {% for key_one, value_one in each_value.items %}
               <div class="col-md-6 col-lg-4 mb-4">
-                <a href="{% url 'tech_details' value_one.id %}" style="text-decoration:none;">
+                <a href="{% url 'tech_details' value_one.skill_slug value_one.skill_id %}" class="home-skill-link">
                   <div class="glass card-premium">
-                    <img src="{{ value_one.logo }}" alt="{{ key_one }}">
+                    <img src="{{ value_one.logo }}" alt="" aria-hidden="true">
                     <h5>{{ key_one }}</h5>
                     <small>{{ key }}</small>
                   </div>
@@ -180,16 +74,20 @@
       <div class="row g-4 align-items-start">
         <div class="col-lg-8 mb-4 mb-lg-0">
           <div class="glass p-4 h-100">
-            <h3 style="font-weight:800;">About Me</h3>
-            <div style="color:#334155;">{{ about|truncatechars:999|safe }}</div>
+            <h3 class="home-section-heading">About Me</h3>
+            <div class="home-about-copy">{{ about|truncatechars:999|safe }}</div>
             <a href="{% url 'about_me' %}" class="btn btn-brand mt-3">Read More</a>
           </div>
         </div>
         <div class="col-lg-4">
           <div class="glass p-4">
-            <h4 style="font-weight:800;">Need a premium build?</h4>
-            <p style="color:var(--muted);">From MVP to enterprise-grade platforms, I can help you move fast with clean architecture.</p>
-            <a href="{{ resume_url }}" target="_blank" class="btn btn-ghost btn-block">Download Resume</a>
+            <h4 class="home-cta-heading">Need a premium build?</h4>
+            <p class="home-cta-copy">From MVP to enterprise-grade platforms, I can help you move fast with clean architecture.</p>
+            {% if resume_url %}
+              <a href="{{ resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-block">Download Resume</a>
+            {% else %}
+              <a href="{% url 'contact_us' %}" class="btn btn-ghost btn-block">Request a resume</a>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -207,7 +105,7 @@
           <div class="col-lg-6 mb-4">
             <div class="glass testimonial h-100">
               “{{ each_review.description|striptags }}”
-              <div class="mt-3" style="color:#2563eb; font-weight:700;">— {{ each_review.reviewer }}</div>
+              <div class="mt-3 reviewer-name">— {{ each_review.reviewer }}</div>
             </div>
           </div>
         {% endfor %}

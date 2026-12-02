@@ -34,6 +34,8 @@ cachecontrol[filecache]==0.15.0
     #   pip-audit
 certifi==2026.11.20
     # via requests
+cffi==2.1.1
+    # via cryptography
 charset-normalizer==3.5.3
     # via requests
 click==8.5.1
@@ -41,6 +43,8 @@ click==8.5.1
     #   black
     #   pip-tools
 crispy-bootstrap4==2026.2
+    # via -r requirements.in
+cryptography==51.0.0
     # via -r requirements.in
 cyclonedx-python-lib==8.9.0
     # via pip-audit
@@ -139,6 +143,8 @@ psycopg2-binary==2.9.13
     # via -r requirements.in
 py-serializable==1.1.2
     # via cyclonedx-python-lib
+pycparser==3.12
+    # via cffi
 pygments==2.21.0
     # via
     #   pytest

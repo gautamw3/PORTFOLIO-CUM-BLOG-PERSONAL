@@ -1,8 +1,11 @@
 {% extends 'portfolio/base_templates/base.html' %}
 {% block title %} {{ page_title }} {% endblock %}
+{% block meta_description %}{{ page_details.summary|default:"Technology experience and portfolio details." }}{% endblock %}
+{% block canonical_url %}{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}{% endblock %}
 {% block pagecontent %}
 {% load static %}
 
+{% if page_details %}
 <!--================ Start portfolio Banner Area =================-->
 	<section class="banner_area modern-banner">
 		<div class="banner_inner d-flex align-items-center justify-content-center">
@@ -55,19 +58,27 @@
 								<li><span>Experience</span>: {{ page_details.total_experience }}</li>
 								<li><span>Last used</span>: {{ page_details.last_used }}</li>
 							</ul>
+							{% if github or linkedin or tweeter or instagram %}
 							<ul class="list social_details">
-								<li><a href="{{ github }}" target="_blank"><i class="fab fa-github fa-2x"></i></a></li>
-								<li><a href="{{ linkedin }}" target="_blank"><i class="fab fa-linkedin fa-2x"></i></a></li>
-								<li><a href="{{ tweeter }}" target="_blank"><i class="fab fa-twitter fa-2x"></i></a></li>
-								<li><a href="{{ instagram }}" target="_blank"><i class="fab fa-instagram fa-2x"></i></a></li>
+								{% if github %}<li><a href="{{ github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github fa-2x" aria-hidden="true"></i></a></li>{% endif %}
+								{% if linkedin %}<li><a href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin fa-2x" aria-hidden="true"></i></a></li>{% endif %}
+								{% if tweeter %}<li><a href="{{ tweeter }}" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter fa-2x" aria-hidden="true"></i></a></li>{% endif %}
+								{% if instagram %}<li><a href="{{ instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram fa-2x" aria-hidden="true"></i></a></li>{% endif %}
 							</ul>
+							{% endif %}
 						</div>
 					</div>
 				</div>
-				<p>{{ page_details.description|safe }}</p>
+				<div>{{ page_details.description|safe }}</div>
 			</div>
 		</div>
 	</section>
 	<!--================ Start Portfolio Details Area =================-->
-
+{% else %}
+<main class="container py-5">
+	<h1>Technology not found</h1>
+	<p>This technology page may have moved or is no longer available.</p>
+	<a href="{% url 'user_portfolio' %}">Browse the portfolio</a>
+</main>
+{% endif %}
 {% endblock %}

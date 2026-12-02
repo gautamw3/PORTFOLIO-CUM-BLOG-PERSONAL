@@ -5,16 +5,20 @@
 	{{ form.media }}
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="description" content="{% block meta_description %}{% endblock %}">
+	{% block canonical_url %}{% endblock %}
 	<link rel="icon" href="{% static 'portfolio/img/gautamw3-favicon.png' %}" type="image/png">
-	<title>Portfolio cum Blog - {% block title %}{% endblock %}</title>
+	<title>gautamtalkstech - {% block title %}{% endblock %}</title>
 	<link rel="stylesheet" href="{% static 'portfolio/css/bootstrap.css' %}">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 	<link rel="stylesheet" href="{% static 'portfolio/css/toaster.min.css' %}">
 	<link rel="stylesheet" href="{% static 'portfolio/css/style.css' %}">
 	<link rel="stylesheet" href="{% static 'portfolio/css/portfolio_custom.css' %}">
+	<link rel="stylesheet" href="{% static 'portfolio/css/async_forms.css' %}">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@glidejs/glide@3.6.0/dist/css/glide.core.min.css">
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 	<link rel="preconnect" href="https://challenges.cloudflare.com" />
+	{% block page_styles %}{% endblock %}
 </head>
 <body>
 <header class="custom-header">
@@ -30,6 +34,8 @@
 				<ul class="navbar-nav ml-auto align-items-lg-center">
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">Home</a></li>
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about_me' %}active{% endif %}" href="{% url 'about_me' %}">About</a></li>
+					<li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'services' %}active{% endif %}" href="{% url 'services:service_list' %}">Services</a></li>
+					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'gtm_blog' or request.resolver_match.url_name == 'blog_article' %}active{% endif %}" href="{% url 'gtm_blog' %}">Blog</a></li>
 					<li class="nav-item dropdown">
 						<a class="nav-link dropdown-toggle" href="#" id="portfolioDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Portfolio</a>
 						<div class="dropdown-menu" aria-labelledby="portfolioDropdown">
@@ -38,12 +44,14 @@
 						</div>
 					</li>
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact_us' %}active{% endif %}" href="{% url 'contact_us' %}">Contact</a></li>
+					{% if github or linkedin or tweeter or instagram %}
 					<li class="nav-item social-icons d-flex">
-						<a href="{{ github }}" class="nav-link" target="_blank" rel="noreferrer"><i class="fab fa-github"></i></a>
-						<a href="{{ linkedin }}" class="nav-link" target="_blank" rel="noreferrer"><i class="fab fa-linkedin-in"></i></a>
-						<a href="{{ tweeter }}" class="nav-link" target="_blank" rel="noreferrer"><i class="fab fa-twitter"></i></a>
-						<a href="{{ instagram }}" class="nav-link" target="_blank" rel="noreferrer"><i class="fab fa-instagram"></i></a>
+						{% if github %}<a href="{{ github }}" class="nav-link" target="_blank" rel="noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>{% endif %}
+						{% if linkedin %}<a href="{{ linkedin }}" class="nav-link" target="_blank" rel="noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>{% endif %}
+						{% if tweeter %}<a href="{{ tweeter }}" class="nav-link" target="_blank" rel="noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a>{% endif %}
+						{% if instagram %}<a href="{{ instagram }}" class="nav-link" target="_blank" rel="noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>{% endif %}
 					</li>
+					{% endif %}
 				</ul>
 			</div>
 		</div>
@@ -54,13 +62,15 @@
 
 <footer class="custom-footer">
 	<div class="container text-center">
-		<img src="{% static 'portfolio/img/gautamw3_logo.png' %}" alt="G3 Logo" style="width:72px;height:72px;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.18);">
+		<img src="{% static 'portfolio/img/gautamw3_logo.png' %}" alt="G3 Logo" class="site-footer-logo">
+		{% if github or linkedin or tweeter or instagram %}
 		<div class="mt-3 mb-2">
-			<a href="{{ github }}" target="_blank" rel="noreferrer" class="mx-2"><i class="fa-brands fa-github fa-lg"></i></a>
-			<a href="{{ linkedin }}" target="_blank" rel="noreferrer" class="mx-2"><i class="fa-brands fa-linkedin fa-lg"></i></a>
-			<a href="{{ tweeter }}" target="_blank" rel="noreferrer" class="mx-2"><i class="fa-brands fa-twitter fa-lg"></i></a>
-			<a href="{{ instagram }}" target="_blank" rel="noreferrer" class="mx-2"><i class="fa-brands fa-instagram fa-lg"></i></a>
+			{% if github %}<a href="{{ github }}" target="_blank" rel="noreferrer" class="mx-2" aria-label="GitHub"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i></a>{% endif %}
+			{% if linkedin %}<a href="{{ linkedin }}" target="_blank" rel="noreferrer" class="mx-2" aria-label="LinkedIn"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i></a>{% endif %}
+			{% if tweeter %}<a href="{{ tweeter }}" target="_blank" rel="noreferrer" class="mx-2" aria-label="X (Twitter)"><i class="fa-brands fa-twitter fa-lg" aria-hidden="true"></i></a>{% endif %}
+			{% if instagram %}<a href="{{ instagram }}" target="_blank" rel="noreferrer" class="mx-2" aria-label="Instagram"><i class="fa-brands fa-instagram fa-lg" aria-hidden="true"></i></a>{% endif %}
 		</div>
+		{% endif %}
 		<p class="mb-0">© {% now "Y" %} Gautam Kumar. All rights reserved.</p>
 	</div>
 </footer>
@@ -73,11 +83,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@glidejs/glide@3.6.0/dist/glide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script src="{% static 'portfolio/js/portfolio_script.js' %}"></script>
+<script src="{% static 'portfolio/js/async_forms.js' %}" defer></script>
+{% block page_scripts %}{% endblock %}
 <script
 	src="https://challenges.cloudflare.com/turnstile/v0/api.js"
 	async
 	defer
 ></script>
-<script>var SITE_ROOT = "{{ request.scheme }}://{{ request.get_host }}";</script>
 </body>
 </html>
