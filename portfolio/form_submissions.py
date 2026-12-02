@@ -2,10 +2,9 @@ from django.http import HttpRequest, JsonResponse
 
 
 def is_async_submission(request: HttpRequest) -> bool:
-    return (
-        request.headers.get("X-Requested-With") == "XMLHttpRequest"
-        or "application/json" in request.headers.get("Accept", "")
-    )
+    return request.headers.get(
+        "X-Requested-With"
+    ) == "XMLHttpRequest" or "application/json" in request.headers.get("Accept", "")
 
 
 def json_form_response(

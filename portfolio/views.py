@@ -544,7 +544,11 @@ def contact_us(request):
     template = "portfolio/contact_us.html"
     context = {"page_title": "Contact us", "turnstile_site_key": turnstile_site_key}
     async_request = is_async_submission(request)
-    form = ContactUs(request.POST, request.FILES) if request.method == "POST" else ContactUs()
+    form = (
+        ContactUs(request.POST, request.FILES)
+        if request.method == "POST"
+        else ContactUs()
+    )
     try:
         if request.method == "POST":
             token = request.POST.get("cf-turnstile-response")
@@ -558,7 +562,9 @@ def contact_us(request):
                 )
 
             validation = validate_turnstile(token, turnstile_secret_key, remoteip)
-            verified = isinstance(validation, dict) and validation.get("success") is True
+            verified = (
+                isinstance(validation, dict) and validation.get("success") is True
+            )
             if verified and form.is_valid():
                 email_data = {
                     "client_name": form.cleaned_data["client_name"],

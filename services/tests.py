@@ -24,7 +24,7 @@ class ServicePageTests(TestCase):
         self.assertContains(response, "Custom Software Development")
         self.assertContains(response, "Software Support &amp; Maintenance")
         self.assertContains(response, 'id="contact_form"')
-        self.assertContains(response, 'data-async-form')
+        self.assertContains(response, "data-async-form")
         self.assertContains(response, reverse("contact_us"))
 
     def test_service_detail_renders_editable_content_seo_and_prefilled_form(self):

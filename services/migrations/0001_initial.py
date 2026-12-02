@@ -8,30 +8,37 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='ServicePage',
+            name="ServicePage",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('title', models.CharField(max_length=160)),
-                ('slug', models.SlugField(max_length=180, unique=True)),
-                ('tagline', models.CharField(max_length=240)),
-                ('summary', models.TextField(max_length=500)),
-                ('content', django_ckeditor_5.fields.CKEditor5Field()),
-                ('seo_title', models.CharField(blank=True, max_length=180)),
-                ('seo_description', models.CharField(blank=True, max_length=320)),
-                ('display_order', models.PositiveSmallIntegerField(default=0)),
-                ('is_published', models.BooleanField(default=False)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("title", models.CharField(max_length=160)),
+                ("slug", models.SlugField(max_length=180, unique=True)),
+                ("tagline", models.CharField(max_length=240)),
+                ("summary", models.TextField(max_length=500)),
+                ("content", django_ckeditor_5.fields.CKEditor5Field()),
+                ("seo_title", models.CharField(blank=True, max_length=180)),
+                ("seo_description", models.CharField(blank=True, max_length=320)),
+                ("display_order", models.PositiveSmallIntegerField(default=0)),
+                ("is_published", models.BooleanField(default=False)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
             options={
-                'verbose_name': 'service page',
-                'verbose_name_plural': 'service pages',
-                'ordering': ['display_order', 'title'],
+                "verbose_name": "service page",
+                "verbose_name_plural": "service pages",
+                "ordering": ["display_order", "title"],
             },
         ),
     ]

@@ -75,9 +75,8 @@ def blog_article(request, slug):
             token = request.POST.get("cf-turnstile-response")
             verified = False
             if token and commenting_enabled:
-                remote_ip = (
-                    request.headers.get("CF-Connecting-IP")
-                    or request.META.get("REMOTE_ADDR")
+                remote_ip = request.headers.get("CF-Connecting-IP") or request.META.get(
+                    "REMOTE_ADDR"
                 )
                 verification = validate_turnstile(token, secret_key, remote_ip)
                 verified = (
@@ -89,9 +88,7 @@ def blog_article(request, slug):
                 comment = comment_form.save(commit=False)
                 comment.post = post
                 comment.save()
-                success_message = (
-                    "Thanks for joining the discussion. Your comment is awaiting review."
-                )
+                success_message = "Thanks for joining the discussion. Your comment is awaiting review."
                 if async_request:
                     return json_form_response(True, success_message)
                 messages.success(

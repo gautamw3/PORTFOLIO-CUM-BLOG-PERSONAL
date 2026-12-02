@@ -1,7 +1,10 @@
 from unittest.mock import patch
 
 from django.contrib import admin
-from django.contrib.admin.widgets import FilteredSelectMultiple, RelatedFieldWidgetWrapper
+from django.contrib.admin.widgets import (
+    FilteredSelectMultiple,
+    RelatedFieldWidgetWrapper,
+)
 from django.contrib.auth import get_user_model
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -59,11 +62,15 @@ class GtmBlogViewTests(TestCase):
         self.assertContains(response, "/static/blog/css/article_detail.css")
         self.assertContains(response, "/static/blog/js/article_detail.js")
         self.assertNotContains(response, 'href=""')
-        self.assertContains(response, "data-sitekey=\"test-site-key\"")
+        self.assertContains(response, 'data-sitekey="test-site-key"')
         self.assertContains(response, "same list")
-        self.assertContains(response, '<span class="article-tag">Python</span>', html=True)
+        self.assertContains(
+            response, '<span class="article-tag">Python</span>', html=True
+        )
 
-    def test_approved_comments_show_author_replies_but_unapproved_ones_stay_hidden(self):
+    def test_approved_comments_show_author_replies_but_unapproved_ones_stay_hidden(
+        self,
+    ):
         post = BlogPost.objects.get(slug="mutable-default-arguments")
         approved_comment = BlogComment.objects.create(
             post=post,
@@ -88,9 +95,7 @@ class GtmBlogViewTests(TestCase):
             body="This reply must remain private until the comment is approved.",
         )
 
-        response = self.client.get(
-            reverse("blog_article", kwargs={"slug": post.slug})
-        )
+        response = self.client.get(reverse("blog_article", kwargs={"slug": post.slug}))
 
         self.assertContains(response, "Why does the list persist between calls?")
         self.assertContains(response, "Default values are created once")
@@ -128,7 +133,9 @@ class GtmBlogViewTests(TestCase):
         self.assertContains(response, "Related reads")
         self.assertContains(response, "A short summary for related article")
         self.assertContains(response, "Python")
-        self.assertContains(response, '<span class="related-tag">Python</span>', html=True)
+        self.assertContains(
+            response, '<span class="related-tag">Python</span>', html=True
+        )
         self.assertContains(
             response,
             reverse("blog_article", kwargs={"slug": recommendations[0].slug}),

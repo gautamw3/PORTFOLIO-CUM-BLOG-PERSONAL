@@ -234,9 +234,7 @@ def test_tech_details_not_found(rf, rendered, data_setup):
 
 
 @pytest.mark.django_db
-def test_tech_details_redirects_stale_slug_to_canonical_url(
-    rf, rendered, data_setup
-):
+def test_tech_details_redirects_stale_slug_to_canonical_url(rf, rendered, data_setup):
     request = rf.get(f"/technology/python-language/{data_setup.skill.id}/")
     request.user = data_setup.user
 
@@ -250,7 +248,9 @@ def test_tech_details_redirects_stale_slug_to_canonical_url(
 def test_legacy_encrypted_skill_url_redirects_to_canonical_url(
     rf, monkeypatch, data_setup
 ):
-    monkeypatch.setattr(views, "decrypt_legacy_skill_id", lambda reference: data_setup.skill.id)
+    monkeypatch.setattr(
+        views, "decrypt_legacy_skill_id", lambda reference: data_setup.skill.id
+    )
     request = rf.get("/technology/python/legacy-encrypted-reference/")
     request.user = data_setup.user
 
@@ -274,9 +274,10 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     assert home_response.status_code == 200
     assert portfolio_response.status_code == 200
     assert b"/static/portfolio/css/home.css" in home_response.content
-    assert b"/static/portfolio/js/profile_details.js" in Client().get(
-        reverse("user_profile_details")
-    ).content
+    assert (
+        b"/static/portfolio/js/profile_details.js"
+        in Client().get(reverse("user_profile_details")).content
+    )
     assert f'href="{canonical_path}"' in home_response.content.decode()
     assert f'href="{canonical_path}"' in portfolio_response.content.decode()
     assert details_response.status_code == 200
@@ -313,8 +314,8 @@ def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
 
 
 def test_previous_encrypted_skill_references_are_still_decodable():
-    legacy_reference = Fernet(_legacy_skill_reference_key()).encrypt(b"42").decode(
-        "ascii"
+    legacy_reference = (
+        Fernet(_legacy_skill_reference_key()).encrypt(b"42").decode("ascii")
     )
 
     assert decrypt_legacy_skill_id(legacy_reference) == 42
