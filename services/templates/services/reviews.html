@@ -33,10 +33,6 @@
         </button>
       </div>
 
-      <div class="reviews-disclosure" role="note">
-        Sample reviews are fictional and clearly labeled. New reviews are published immediately.
-      </div>
-
       {% if editing_review %}
         <div class="reviews-edit-note" role="status">
           Your review is published. You can edit it for up to 12 hours after submission.
@@ -56,7 +52,6 @@
               <div class="reviews-stars" aria-label="Rated {{ review.get_reviewer_rating_display }} out of 5">
                 {% for star in review.rating_stars %}<i class="fas fa-star" aria-hidden="true"></i>{% endfor %}
               </div>
-              {% if review.is_sample %}<span class="reviews-sample-badge">Sample review</span>{% endif %}
             </div>
             <blockquote>{{ review.review_description|linebreaksbr }}</blockquote>
             <h3>{{ review.reviewer_name }}</h3>

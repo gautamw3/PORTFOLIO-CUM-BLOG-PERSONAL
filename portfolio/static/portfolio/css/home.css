@@ -112,8 +112,28 @@
 .home-section-heading, .home-cta-heading { font-weight: 800; }
 .home-about-copy { color: #334155; }
 .home-cta-copy { color: var(--muted); }
+.home-resume-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+.home-resume-copy h4 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.home-resume-copy p { margin: .25rem 0 0; color: var(--muted); }
+.home-resume-button {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  font-weight: 700;
+  padding: .75rem 1.25rem;
+}
 
 @media (max-width: 991px) {
   .stats-grid { grid-template-columns: 1fr; }
   .hero { min-height: auto; padding-top: 42px; padding-bottom: 24px; }
+}
+
+@media (max-width: 575px) {
+  .home-resume-callout { align-items: stretch; flex-direction: column; }
+  .home-resume-button { width: 100%; }
 }

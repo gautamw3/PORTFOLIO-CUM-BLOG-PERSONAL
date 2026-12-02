@@ -104,7 +104,6 @@ def reviews(request):
         open_review_modal = True
         if review_form.is_valid():
             review = review_form.save(commit=False)
-            review.is_sample = False
             if editable_review is not None:
                 review.save()
                 messages.success(request, "Your review was updated.")

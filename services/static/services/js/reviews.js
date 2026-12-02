@@ -22,7 +22,15 @@ document.addEventListener("click", (event) => {
 
 document.querySelectorAll("[data-review-carousel]").forEach((carousel) => {
   const slides = Array.from(carousel.querySelectorAll("[data-review-slide]"));
+  const interactionRegion =
+    carousel.closest("[data-review-carousel-frame]") || carousel;
+  const previousButton = interactionRegion.querySelector(
+    "[data-review-previous]"
+  );
+  const nextButton = interactionRegion.querySelector("[data-review-next]");
   if (slides.length < 2) {
+    previousButton?.setAttribute("hidden", "");
+    nextButton?.setAttribute("hidden", "");
     return;
   }
 
@@ -65,20 +73,29 @@ document.querySelectorAll("[data-review-carousel]").forEach((carousel) => {
     }
   };
 
-  carousel.addEventListener("pointerenter", () => {
+  previousButton?.addEventListener("click", () => {
+    showSlide(activeIndex - 1);
+    startRotation();
+  });
+  nextButton?.addEventListener("click", () => {
+    showSlide(activeIndex + 1);
+    startRotation();
+  });
+
+  interactionRegion.addEventListener("pointerenter", () => {
     pointerInside = true;
     startRotation();
   });
-  carousel.addEventListener("pointerleave", () => {
+  interactionRegion.addEventListener("pointerleave", () => {
     pointerInside = false;
     startRotation();
   });
-  carousel.addEventListener("focusin", () => {
+  interactionRegion.addEventListener("focusin", () => {
     focusInside = true;
     startRotation();
   });
-  carousel.addEventListener("focusout", (event) => {
-    if (!carousel.contains(event.relatedTarget)) {
+  interactionRegion.addEventListener("focusout", (event) => {
+    if (!interactionRegion.contains(event.relatedTarget)) {
       focusInside = false;
     }
     startRotation();

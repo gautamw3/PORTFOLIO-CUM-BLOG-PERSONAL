@@ -28,7 +28,7 @@ def test_legacy_reviews_move_to_services_without_data_loss():
         assert migrated_review.reviewer_name == "Legacy reviewer"
         assert migrated_review.reviewer_rating == "4"
         assert migrated_review.review_description is None
-        assert migrated_review.is_sample is False
+        assert "is_sample" not in {field.name for field in Review._meta.get_fields()}
         assert "is_approved" not in {field.name for field in Review._meta.get_fields()}
         added_review = Review.objects.create(
             reviewer_name="New review",
@@ -59,7 +59,7 @@ def test_missing_review_table_is_recreated_and_moved_to_services():
         current_apps = executor.loader.project_state(targets).apps
         Review = current_apps.get_model("services", "Review")
 
-        assert Review.objects.filter(is_sample=True).count() == 21
+        assert Review.objects.count() == 21
     finally:
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())

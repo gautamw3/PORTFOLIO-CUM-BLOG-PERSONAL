@@ -29,7 +29,7 @@ class ServicePage(models.Model):
 
 
 class Review(models.Model):
-    """Public reviews and clearly identified fictional samples."""
+    """Publicly submitted reviews."""
 
     reviewer_name = models.CharField(max_length=100)
     reviewer_rating = models.CharField(
@@ -37,7 +37,6 @@ class Review(models.Model):
         choices=tuple((str(rating), str(rating)) for rating in range(1, 6)),
     )
     review_description = models.TextField(max_length=2000, null=True, blank=True)
-    is_sample = models.BooleanField(default=False)
     edit_token_hash = models.CharField(
         max_length=64, null=True, blank=True, unique=True
     )
@@ -50,8 +49,7 @@ class Review(models.Model):
         return range(int(self.reviewer_rating))
 
     def __str__(self):
-        sample_label = " (fictional sample)" if self.is_sample else ""
-        return f"{self.reviewer_name}{sample_label}"
+        return self.reviewer_name
 
     class Meta:
         ordering = ("-created_at", "-pk")

@@ -302,6 +302,11 @@ def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
 
         assert response.status_code == 200
         assert b"Request a resume" in response.content
+        if route_name == "index":
+            assert b"home-resume-callout" in response.content
+            assert response.content.index(b"Read More") < response.content.index(
+                b"Request a resume"
+            )
         assert b"Download Resume" not in response.content
         assert b'src="#"' not in response.content
         assert (
@@ -314,6 +319,24 @@ def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
     response = client.get(reverse("index"))
     assert response.status_code == 200
     assert b"Request a resume" in response.content
+
+
+@pytest.mark.django_db
+def test_home_about_section_and_resume_card_render_in_order(data_setup):
+    response = Client().get(reverse("index"))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert "Need a premium build?" not in content
+    assert 'class="glass p-4 h-100">' in content
+    assert 'class="glass home-resume-callout"' in content
+    assert 'class="btn btn-ghost home-resume-button">Download Resume</a>' in content
+    assert (
+        content.index("About Me")
+        < content.index("Read More")
+        < content.index("home-resume-callout")
+        < content.index("Download Resume")
+    )
 
 
 def test_previous_encrypted_skill_references_are_still_decodable():

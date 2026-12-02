@@ -33,6 +33,12 @@ class ServicePageTests(TestCase):
         self.assertContains(response, "data-async-form")
         self.assertContains(response, "data-review-carousel")
         self.assertContains(response, "Reviews")
+        self.assertContains(response, "section-head reviews-section-heading")
+        self.assertContains(response, "reviews-card reviews-slide glass h-100")
+        self.assertContains(response, "data-review-previous")
+        self.assertContains(response, "data-review-next")
+        self.assertContains(response, "reviews-section-footer")
+        self.assertContains(response, "reviewer-name")
         self.assertNotContains(response, "testimonial")
         self.assertContains(response, reverse("contact_us"))
 
@@ -49,6 +55,12 @@ class ServicePageTests(TestCase):
         self.assertContains(response, 'data-sitekey="test-site-key"')
         self.assertContains(response, "data-review-carousel")
         self.assertContains(response, "Reviews")
+        self.assertContains(response, "section-head reviews-section-heading")
+        self.assertContains(response, "reviews-card reviews-slide glass h-100")
+        self.assertContains(response, "data-review-previous")
+        self.assertContains(response, "data-review-next")
+        self.assertContains(response, "reviews-section-footer")
+        self.assertContains(response, "reviewer-name")
         self.assertNotContains(response, "testimonial")
 
     def test_unpublished_service_is_not_publicly_accessible(self):
@@ -68,9 +80,13 @@ class ServicePageTests(TestCase):
         self.assertIn("content", model_admin.get_fields(None))
         self.assertIn("seo_description", model_admin.get_fields(None))
 
-    def test_reviews_are_managed_from_services_admin_without_approval_controls(self):
+    def test_reviews_admin_has_no_sample_or_approval_controls(self):
         self.assertIn(Review, admin.site._registry)
-        self.assertIsInstance(admin.site._registry[Review], ReviewAdmin)
+        review_admin = admin.site._registry[Review]
+        self.assertIsInstance(review_admin, ReviewAdmin)
+        self.assertNotIn("is_sample", [field.name for field in Review._meta.fields])
+        self.assertNotIn("is_sample", review_admin.list_display)
+        self.assertNotIn("is_sample", review_admin.list_filter)
         self.assertNotIn("is_approved", [field.name for field in Review._meta.fields])
         self.assertNotIn("approve_testimonials", ReviewAdmin.actions or ())
 

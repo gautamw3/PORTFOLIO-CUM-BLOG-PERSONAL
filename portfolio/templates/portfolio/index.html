@@ -68,25 +68,27 @@
     </div>
   </section>
 
-  <!-- ABOUT + CTA -->
+  <!-- ABOUT -->
   <section class="section-wrap pt-0">
     <div class="container">
-      <div class="row g-4 align-items-start">
-        <div class="col-lg-8 mb-4 mb-lg-0">
+      <div class="row">
+        <div class="col-12">
           <div class="glass p-4 h-100">
             <h3 class="home-section-heading">About Me</h3>
             <div class="home-about-copy">{{ about|truncatechars:999|safe }}</div>
             <a href="{% url 'about_me' %}" class="btn btn-brand mt-3">Read More</a>
           </div>
         </div>
-        <div class="col-lg-4">
-          <div class="glass p-4">
-            <h4 class="home-cta-heading">Need a premium build?</h4>
-            <p class="home-cta-copy">From MVP to enterprise-grade platforms, I can help you move fast with clean architecture.</p>
+        <div class="col-12 mt-4">
+          <div class="glass home-resume-callout">
+            <div class="home-resume-copy">
+              <h4>Explore my experience</h4>
+              <p>View my professional background and qualifications.</p>
+            </div>
             {% if resume_url %}
-              <a href="{{ resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-block">Download Resume</a>
+              <a href="{{ resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost home-resume-button">Download Resume</a>
             {% else %}
-              <a href="{% url 'contact_us' %}" class="btn btn-ghost btn-block">Request a resume</a>
+              <a href="{% url 'contact_us' %}" class="btn btn-ghost home-resume-button">Request a resume</a>
             {% endif %}
           </div>
         </div>
