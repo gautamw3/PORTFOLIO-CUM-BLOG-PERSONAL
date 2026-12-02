@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.mail import EmailMessage
 from django.db import DatabaseError
-from django.http import Http404, HttpResponseNotAllowed, JsonResponse
+from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import get_template
 from django.utils.text import slugify
@@ -16,12 +16,10 @@ from portfolio.form_submissions import is_async_submission, json_form_response
 from .constants import SUB_CLIENT_LEAD_EMAIL
 from .forms import ContactUs
 from .models import (
-    NewClient,
     PortfolioUser,
     PortfolioUserAddress,
     PortfolioUserSocialMediaLink,
     Resume,
-    Review,
     TechnicalProject,
     UserSkill,
 )
@@ -29,22 +27,6 @@ from .utils import decrypt_legacy_skill_id, validate_turnstile
 
 
 logger = logging.getLogger(__name__)
-
-
-class GlobalResponse:
-    """
-    Builds a consistent AJAX response payload for view handlers.
-    """
-
-    def __init__(self):
-        self.response_data = {
-            "response": "",
-            "responseMessage": "",
-            "responseMessageInfo": "",
-        }
-
-    def get_response_obj(self):
-        return self.response_data
 
 
 class GlobalUser:
@@ -62,15 +44,6 @@ class GlobalUser:
         return self.user_obj
 
 
-def get_global_response(request):
-    """
-    Return the standard response dictionary used in JSON endpoints.
-    """
-    global_response_obj = GlobalResponse()
-    response_data = global_response_obj.get_response_obj()
-    return response_data
-
-
 def get_global_user(request=None):
     """
     Return the fallback user object configured by DEFAULT_USER.
@@ -85,8 +58,10 @@ def get_user_skills(user_id):
     Build the categorized skill payload for a given user.
     """
     test_flag = False
-    obj_user_skills = UserSkill.objects.filter(user__id=user_id).order_by(
-        "-rating_out_of_five"
+    obj_user_skills = (
+        UserSkill.objects.filter(user__id=user_id)
+        .select_related("skill__skill_category")
+        .order_by("-rating_out_of_five")
     )
     skills = {}
     for each_item in obj_user_skills:
@@ -101,8 +76,9 @@ def get_user_skills(user_id):
             progress_bar_color = 3
         else:
             progress_bar_color = 2
-        if each_item.skill_category.get_category_name_display() in skills:
-            skills[each_item.skill_category.get_category_name_display()].append(
+        skill_category = each_item.skill.skill_category.category_name
+        if skill_category in skills:
+            skills[skill_category].append(
                 {
                     each_item.skill.category_item_name: {
                         "skill_id": each_item.skill.id,
@@ -119,7 +95,7 @@ def get_user_skills(user_id):
                 }
             )
         else:
-            skills[each_item.skill_category.get_category_name_display()] = [
+            skills[skill_category] = [
                 {
                     each_item.skill.category_item_name: {
                         "skill_id": each_item.skill.id,
@@ -137,24 +113,6 @@ def get_user_skills(user_id):
                 }
             ]
     return skills
-
-
-def get_customer_reviews():
-    """Fetch five random customer reviews for homepage/testimonial sections."""
-    obj_customer_reviews = Review.objects.raw(
-        "SELECT * FROM portfolio_review ORDER BY RANDOM() LIMIT 5;"
-    )
-    customer_reviews = []
-    for each_review in obj_customer_reviews:
-        customer_review = {
-            "reviewer": each_review.reviewer_name,
-            "rating": [
-                i for i in range(int(each_review.get_reviewer_rating_display()))
-            ],
-            "description": each_review.review_description,
-        }
-        customer_reviews.append(customer_review)
-    return customer_reviews
 
 
 def get_social_media_links(portfolio_user_id):
@@ -200,14 +158,13 @@ def get_site_social_media_context():
 
 
 def index(request):
-    """Render the landing page with user profile, skills, and reviews."""
+    """Render the landing page with user profile and skills."""
     template = "portfolio/index.html"
     try:
         obj_user = get_global_user()
         obj_portfolio_user = PortfolioUser.objects.get(pk=obj_user.user_portfolio.id)
         email = obj_user.email
         mobile = obj_portfolio_user.mobile
-        customer_reviews = get_customer_reviews()
         skills = get_user_skills(obj_user.id)
         heading = obj_portfolio_user.heading
         headline = obj_portfolio_user.headline
@@ -237,7 +194,6 @@ def index(request):
             "resume_url": resume_url,
             "about": about,
             "skills": skills,
-            "customer_reviews": customer_reviews,
         }
         context = embed_social_media_links_to_context(context, obj_social_media_links)
         logger.info("Rendered index page for user id=%s", obj_user.id)
@@ -372,8 +328,7 @@ def tech_details(request, skill_slug, skill_id):
     """
     template = "portfolio/tech_details.html"
     context = {
-        "page_title": "Technology details",
-        "banner_heading_pref": "Technology",
+        "page_title": "Skill details",
         "page_details": {},
     }
     if request.method != "GET":
@@ -386,7 +341,9 @@ def tech_details(request, skill_slug, skill_id):
     try:
         obj_user = get_global_user()
         obj_tech_details = get_object_or_404(
-            UserSkill.objects.select_related("skill", "skill_category", "user"),
+            UserSkill.objects.select_related(
+                "skill__skill_category", "skill_category", "user"
+            ),
             user__id=obj_user.id,
             skill__id=skill_id,
         )
@@ -403,20 +360,12 @@ def tech_details(request, skill_slug, skill_id):
             obj_tech_details.user.user_portfolio.id
         )
         context = embed_social_media_links_to_context(context, obj_social_media_links)
-        breadcrumb_mid_item_cat_list = (
-            obj_tech_details.skill_category.get_category_name_display().split()
+        context["page_details"]["heading"] = (
+            obj_tech_details.skill.category_item_name
         )
-        if len(breadcrumb_mid_item_cat_list) > 1:
-            context["page_details"]["heading"] = (
-                f"{obj_tech_details.skill.category_item_name} "
-                f"{breadcrumb_mid_item_cat_list[0]} "
-                f"{breadcrumb_mid_item_cat_list[1]}"
-            )
-        else:
-            context["page_details"]["heading"] = (
-                f"{obj_tech_details.skill.category_item_name} "
-                f"{obj_tech_details.skill_category.get_category_name_display()}"
-            )
+        context["page_details"]["category_name"] = (
+            obj_tech_details.skill.skill_category.category_name
+        )
         context["page_details"][
             "breadcrumb_mid_item"
         ] = obj_tech_details.skill.category_item_name
@@ -433,8 +382,8 @@ def tech_details(request, skill_slug, skill_id):
             "image"
         ] = obj_tech_details.skill.category_item_image.url
         context["page_title"] = (
-            f"{obj_tech_details.skill.category_item_name} "
-            f"{obj_tech_details.skill_category.get_category_name_display()}"
+            f"{obj_tech_details.skill.category_item_name} | "
+            f"{obj_tech_details.skill.skill_category.category_name}"
         )
         context["canonical_url"] = request.build_absolute_uri(request.path)
     except Http404:
@@ -477,45 +426,6 @@ def legacy_tech_details(request, skill_slug, tech_reference):
         skill_id=obj_tech_details.skill_id,
         permanent=True,
     )
-
-
-def new_client_feed(request):
-    """
-    Stores the email address of the client who shown interest in
-    submitting their email address
-    """
-    response_data = get_global_response(request)
-    try:
-        if request.method == "POST":
-            client_email = request.POST.get("new_client_email")
-            if client_email:
-                obj_new_client_email = NewClient(client_email=client_email)
-                obj_new_client_email.save()
-                logger.info("New client lead captured for email=%s", client_email)
-                response_data["response"] = "success"
-                response_data["responseMessage"] = "We got that"
-                response_data["responseMessageInfo"] = (
-                    "Thanks for showing interest in availing our services"
-                )
-            else:
-                logger.warning("New client feed submitted without email")
-                response_data["response"] = "error"
-                response_data["responseMessage"] = "Something went wrong"
-                response_data["responseMessageInfo"] = "Email is required"
-        else:
-            logger.warning(
-                "New client feed endpoint called with invalid HTTP method=%s",
-                request.method,
-            )
-            response_data["response"] = "error"
-            response_data["responseMessage"] = "Something went wrong"
-            response_data["responseMessageInfo"] = "Invalid HTTP request"
-    except (ValidationError, DatabaseError, TypeError, ValueError) as err:
-        logger.exception("Failed to save new client lead")
-        response_data["response"] = "error"
-        response_data["responseMessage"] = err.__str__()
-        response_data["responseMessageInfo"] = "Please try after sometime"
-    return JsonResponse(response_data)
 
 
 def send_new_client_lead_mail(email_data):
@@ -679,12 +589,10 @@ def about_me(request):
                 else None
             )
             context["user_first_name"] = obj_user.first_name
-            customer_reviews = get_customer_reviews()
             obj_social_media_links = get_social_media_links(obj_user.user_portfolio.id)
             context = embed_social_media_links_to_context(
                 context, obj_social_media_links
             )
-            context["customer_reviews"] = customer_reviews
         else:
             logger.warning(
                 "About page called with invalid HTTP method=%s",

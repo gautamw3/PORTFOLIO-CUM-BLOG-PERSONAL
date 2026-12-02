@@ -1,13 +1,12 @@
 import pytest
 from django.contrib.auth.models import User
 
+from portfolio.admin import UserSkillAdmin
 from portfolio.models import (
     ClientLead,
-    NewClient,
     PortfolioUser,
     PortfolioUserAddress,
     PortfolioUserSocialMediaLink,
-    Review,
     Skill,
     SkillCategory,
     TechnicalProject,
@@ -106,9 +105,10 @@ def test_portfolio_user_social_links():
 @pytest.mark.django_db
 def test_portfolio_user_skill_category():
     skill_category = SkillCategory.objects.create(
-        category_name="Programming Languages",
+        category_name="Cloud & Platform Engineering",
     )
-    assert skill_category.category_name == "Programming Languages"
+    assert skill_category.category_name == "Cloud & Platform Engineering"
+    assert str(skill_category) == "Cloud & Platform Engineering"
 
 
 @pytest.mark.django_db
@@ -153,23 +153,30 @@ def test_portfolio_user_skill():
 
 
 @pytest.mark.django_db
-def test_review():
-    review = Review.objects.create(
-        reviewer_name="John Doe",
-        reviewer_rating="5",
-        review_description="Excellent service and support!",
+def test_user_skill_admin_uses_selected_skills_category():
+    user = User.objects.create_user(username="admin-test-user")
+    category = SkillCategory.objects.create(category_name="Cloud")
+    other_category = SkillCategory.objects.create(category_name="Databases")
+    skill = Skill.objects.create(
+        skill_category=category,
+        category_item_name="Cloud service",
+        category_item_image="portfolio/skill_images/cloud.png",
     )
-    assert review.reviewer_name == "John Doe"
-    assert review.reviewer_rating == "5"
-
-
-@pytest.mark.django_db
-def test_new_client():
-    new_client = NewClient.objects.create(
-        client_email="someone@abc.com",
-        created_at="2023-10-01",
+    user_skill = UserSkill.objects.create(
+        user=user,
+        skill_category=other_category,
+        skill=skill,
+        summary="Cloud experience",
+        description="",
+        rating_out_of_five="4",
+        total_experience_in_year="2",
+        last_used="2025-01-01",
     )
-    assert new_client.client_email == "someone@abc.com"
+
+    UserSkillAdmin(UserSkill, None).save_model(None, user_skill, None, change=True)
+
+    user_skill.refresh_from_db()
+    assert user_skill.skill_category == category
 
 
 @pytest.mark.django_db

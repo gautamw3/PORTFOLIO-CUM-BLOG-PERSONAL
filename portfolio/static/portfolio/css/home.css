@@ -107,18 +107,11 @@
   font-weight: 600;
 }
 
-.testimonial {
-  padding: 22px;
-  border-left: 3px solid rgba(56,189,248,.8);
-  color: #334155;
-}
-
 .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; }
 .section-head p { color: var(--muted); max-width: 700px; }
 .home-section-heading, .home-cta-heading { font-weight: 800; }
 .home-about-copy { color: #334155; }
 .home-cta-copy { color: var(--muted); }
-.reviewer-name { color: #2563eb; font-weight: 700; }
 
 @media (max-width: 991px) {
   .stats-grid { grid-template-columns: 1fr; }
