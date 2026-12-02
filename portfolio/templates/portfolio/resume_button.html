@@ -1,0 +1,5 @@
+{% if resume_url %}
+  <a href="{{ resume_url }}" target="_blank" rel="noopener noreferrer" class="btn resume-download-button {{ button_class|default:'' }}">Download Resume</a>
+{% else %}
+  <a href="{% url 'contact_us' %}" class="btn resume-download-button {{ button_class|default:'' }}">Request a resume</a>
+{% endif %}

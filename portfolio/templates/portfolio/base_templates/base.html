@@ -33,8 +33,6 @@
 				<ul class="navbar-nav ml-auto align-items-lg-center">
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">Home</a></li>
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'about_me' %}active{% endif %}" href="{% url 'about_me' %}">About</a></li>
-					<li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'services' %}active{% endif %}" href="{% url 'services:service_list' %}">Services</a></li>
-					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'gtm_blog' or request.resolver_match.url_name == 'blog_article' %}active{% endif %}" href="{% url 'gtm_blog' %}">Blog</a></li>
 					<li class="nav-item dropdown">
 						<a class="nav-link dropdown-toggle" href="#" id="portfolioDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Portfolio</a>
 						<div class="dropdown-menu" aria-labelledby="portfolioDropdown">
@@ -42,6 +40,8 @@
 							<a class="dropdown-item" href="{% url 'user_profile_details' %}">Profile Details</a>
 						</div>
 					</li>
+					<li class="nav-item"><a class="nav-link {% if request.resolver_match.namespace == 'services' %}active{% endif %}" href="{% url 'services:service_list' %}">Services</a></li>
+					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'gtm_blog' or request.resolver_match.url_name == 'blog_article' %}active{% endif %}" href="{% url 'gtm_blog' %}">Blog</a></li>
 					<li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'contact_us' %}active{% endif %}" href="{% url 'contact_us' %}">Contact</a></li>
 					{% if github or linkedin or tweeter or instagram %}
 					<li class="nav-item social-icons d-flex">

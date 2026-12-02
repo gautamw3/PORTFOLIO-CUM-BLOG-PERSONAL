@@ -85,11 +85,7 @@
               <h4>Explore my experience</h4>
               <p>View my professional background and qualifications.</p>
             </div>
-            {% if resume_url %}
-              <a href="{{ resume_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost home-resume-button">Download Resume</a>
-            {% else %}
-              <a href="{% url 'contact_us' %}" class="btn btn-ghost home-resume-button">Request a resume</a>
-            {% endif %}
+            {% include "portfolio/resume_button.html" with button_class="home-resume-button" %}
           </div>
         </div>
       </div>
