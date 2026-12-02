@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 
 from portfolio.form_submissions import is_async_submission, json_form_response
@@ -46,6 +48,23 @@ def gtm_blog(request):
         "posts": posts,
         "selected_category": selected_category,
     }
+    if is_async_submission(request):
+        context["posts"] = list(posts)
+        return JsonResponse(
+            {
+                "html": render_to_string(
+                    "blog/partials/blog_listing.html",
+                    context,
+                    request=request,
+                ),
+                "page_title": context["page_title"],
+                "article_count": len(context["posts"]),
+                "category_name": (
+                    selected_category.name if selected_category is not None else ""
+                ),
+            }
+        )
+
     context.update(get_site_social_media_context())
     return render(request, "blog/gtm_blog.html", context)
 

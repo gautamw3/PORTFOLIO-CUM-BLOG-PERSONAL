@@ -32,6 +32,7 @@ class GtmBlogViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "blog/gtm_blog.html")
         self.assertContains(response, "/static/blog/css/gtm_blog.css")
+        self.assertContains(response, "/static/blog/js/gtm_blog.js")
         self.assertNotContains(response, 'href=""')
         self.assertContains(response, "Technical Insights")
         self.assertContains(response, "Mutable default arguments")
@@ -49,6 +50,30 @@ class GtmBlogViewTests(TestCase):
         self.assertContains(response, "Mutable default arguments")
         self.assertContains(response, "Python&#x27;s is vs ==:")
         self.assertNotContains(response, "A practical guide to reliable Django APIs")
+
+    def test_ajax_category_filter_returns_listing_fragment_and_metadata(self):
+        response = self.client.get(
+            reverse("gtm_blog"),
+            {"category": "python"},
+            HTTP_ACCEPT="application/json",
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/json")
+        payload = response.json()
+        listing = payload["html"]
+        self.assertEqual(payload["page_title"], "Python Insights")
+        self.assertEqual(
+            payload["article_count"],
+            BlogPost.objects.filter(is_published=True, category__slug="python").count(),
+        )
+        self.assertEqual(payload["category_name"], "Python")
+        self.assertIn("<h1>Python Insights</h1>", listing)
+        self.assertIn('class="category-pill is-active"', listing)
+        self.assertIn("Mutable default arguments", listing)
+        self.assertNotIn("A practical guide to reliable Django APIs", listing)
+        self.assertNotIn("<html", listing)
 
     def test_article_detail_renders_content_and_turnstile(self):
         post = BlogPost.objects.get(slug="mutable-default-arguments")
