@@ -1,0 +1,27 @@
+.service-detail { --service-ink: #172033; --service-muted: #596579; color: var(--service-ink); background: #f6f8fc; }
+.service-detail-hero { padding: clamp(2.2rem, 5vw, 4rem) 0 2rem; background: radial-gradient(ellipse at 82% 0, rgba(49, 94, 251, .12), transparent 34rem), #fff; }
+.service-detail-wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+.service-breadcrumb { display: flex; gap: .5rem; margin-bottom: 1.15rem; color: var(--service-muted); font-size: .88rem; }
+.service-breadcrumb a { color: #244bd2; font-weight: 700; text-decoration: none; }
+.service-breadcrumb a:hover { text-decoration: underline; }
+.service-detail-kicker { color: #244bd2; font-size: .78rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.service-detail-hero h1 { max-width: 900px; margin: .55rem 0 .9rem; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 850; letter-spacing: -.05em; line-height: 1.06; }
+.service-detail-hero p { max-width: 800px; margin: 0; color: var(--service-muted); font-size: clamp(1rem, 1.8vw, 1.2rem); line-height: 1.7; }
+.service-detail-content { padding: 2rem 0 clamp(2.5rem, 5vw, 4rem); }
+.service-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+.service-copy, .service-contact-card { border: 1px solid #e2e8f0; border-radius: 18px; background: #fff; box-shadow: 0 14px 36px rgba(20,35,70,.045); }
+.service-copy { padding: clamp(1.25rem, 3vw, 2.5rem); color: #46536a; font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+.service-copy h2, .service-copy h3 { margin: 1.8rem 0 .6rem; color: var(--service-ink); font-weight: 800; line-height: 1.25; }
+.service-copy h2:first-child, .service-copy h3:first-child { margin-top: 0; }
+.service-copy p { margin: 0 0 1rem; }
+.service-copy ul, .service-copy ol { padding-left: 1.35rem; margin: 0 0 1.2rem; }
+.service-copy li { margin: .35rem 0; padding-left: .2rem; }
+.service-copy a { color: #244bd2; text-underline-offset: .15em; }
+.service-copy a:hover { color: #193cae; }
+.service-contact-card { position: sticky; top: 1.5rem; padding: clamp(1.15rem, 2.5vw, 1.75rem); }
+.service-contact-card h2 { margin: 0 0 .5rem; color: var(--service-ink); font-size: 1.3rem; font-weight: 800; }
+.service-contact-card > p { margin: 0 0 1.3rem; color: var(--service-muted); font-size: .92rem; line-height: 1.65; }
+@media (max-width: 900px) {
+  .service-detail-grid { grid-template-columns: 1fr; }
+  .service-contact-card { position: static; }
+}

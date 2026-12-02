@@ -1,0 +1,33 @@
+{% extends "portfolio/base_templates/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}{{ service.seo_description|default:service.summary }}{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'services/css/service_detail.css' %}">{% endblock %}
+{% block pagecontent %}
+
+<main class="service-detail">
+  <section class="service-detail-hero">
+    <div class="service-detail-wrap">
+      <nav class="service-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'index' %}">Home</a><span aria-hidden="true">/</span>
+        <a href="{% url 'services:service_list' %}">Services</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{{ service.title }}</span>
+      </nav>
+      <span class="service-detail-kicker">Software engineering service</span>
+      <h1>{{ service.title }}</h1>
+      <p>{{ service.tagline }}</p>
+    </div>
+  </section>
+
+  <section class="service-detail-content">
+    <div class="service-detail-wrap service-detail-grid">
+      <article class="service-copy">{{ service.content|safe }}</article>
+      <aside class="service-contact-card" id="service-contact">
+        <h2>Discuss your project</h2>
+        <p>Send a few details about your goals and constraints. The form goes directly to the same contact workflow used across the site.</p>
+        {% include "portfolio/contact_form.html" %}
+      </aside>
+    </div>
+  </section>
+</main>
+{% endblock %}

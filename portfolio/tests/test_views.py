@@ -3,10 +3,13 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
+from cryptography.fernet import Fernet
 from django.contrib.auth.models import AnonymousUser, User
-from django.test import RequestFactory
+from django.test import Client, RequestFactory
+from django.urls import reverse
 
 from portfolio import views
+from portfolio.utils import _legacy_skill_reference_key, decrypt_legacy_skill_id
 from portfolio.models import (
     NewClient,
     PortfolioUser,
@@ -28,8 +31,8 @@ def rf():
 
 @pytest.fixture
 def rendered(monkeypatch):
-    def _render(request, template, context):
-        return {"template": template, "context": context}
+    def _render(request, template, context, status=200):
+        return {"template": template, "context": context, "status": status}
 
     monkeypatch.setattr(views, "render", _render)
 
@@ -115,6 +118,9 @@ def test_helper_functions(data_setup):
     skills = views.get_user_skills(data_setup.user.id)
     assert isinstance(skills, dict)
     assert "Programming languages" in skills
+    python_skill = skills["Programming languages"][0]["Python"]
+    assert python_skill["skill_id"] == data_setup.skill.id
+    assert "tech_reference" not in python_skill
 
     reviews = views.get_customer_reviews()
     assert len(reviews) >= 1
@@ -201,27 +207,118 @@ def test_index_exception_branch(rf, rendered, monkeypatch, data_setup):
 
 @pytest.mark.django_db
 def test_tech_details_success_and_invalid_method(rf, rendered, data_setup):
-    request = rf.get(f"/tech_details/{data_setup.skill.id}")
+    request = rf.get(f"/technology/python/{data_setup.skill.id}/")
     request.user = data_setup.user
 
-    success = views.tech_details(request, data_setup.skill.id)
+    success = views.tech_details(request, "python", data_setup.skill.id)
     assert success["template"] == "portfolio/tech_details.html"
     assert success["context"]["page_details"]["breadcrumb_mid_item"] == "Python"
+    assert success["context"]["canonical_url"].endswith(
+        f"/technology/python/{data_setup.skill.id}/"
+    )
 
     invalid_request = rf.post(f"/tech_details/{data_setup.skill.id}")
     invalid_request.user = data_setup.user
-    invalid = views.tech_details(invalid_request, data_setup.skill.id)
-    assert "error" in invalid["context"]
+    invalid = views.tech_details(invalid_request, "python", data_setup.skill.id)
+    assert invalid.status_code == 405
 
 
 @pytest.mark.django_db
 def test_tech_details_not_found(rf, rendered, data_setup):
-    request = rf.get("/tech_details/999999")
+    request = rf.get("/technology/unknown/999999/")
     request.user = data_setup.user
 
-    result = views.tech_details(request, 999999)
+    result = views.tech_details(request, "unknown", 999999)
     assert result["context"]["page_details"] is None
-    assert "exception" in result["context"]
+    assert result["status"] == 404
+
+
+@pytest.mark.django_db
+def test_tech_details_redirects_stale_slug_to_canonical_url(rf, rendered, data_setup):
+    request = rf.get(f"/technology/python-language/{data_setup.skill.id}/")
+    request.user = data_setup.user
+
+    response = views.tech_details(request, "python-language", data_setup.skill.id)
+
+    assert response.status_code == 301
+    assert response["Location"] == f"/technology/python/{data_setup.skill.id}/"
+
+
+@pytest.mark.django_db
+def test_legacy_encrypted_skill_url_redirects_to_canonical_url(
+    rf, monkeypatch, data_setup
+):
+    monkeypatch.setattr(
+        views, "decrypt_legacy_skill_id", lambda reference: data_setup.skill.id
+    )
+    request = rf.get("/technology/python/legacy-encrypted-reference/")
+    request.user = data_setup.user
+
+    response = views.legacy_tech_details(
+        request, "python", "legacy-encrypted-reference"
+    )
+
+    assert response.status_code == 301
+    assert response["Location"] == f"/technology/python/{data_setup.skill.id}/"
+
+
+@pytest.mark.django_db
+def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup):
+    client = Client()
+    canonical_path = f"/technology/python/{data_setup.skill.id}/"
+
+    home_response = client.get("/")
+    portfolio_response = client.get("/portfolio/")
+    details_response = client.get(canonical_path)
+
+    assert home_response.status_code == 200
+    assert portfolio_response.status_code == 200
+    assert b"/static/portfolio/css/home.css" in home_response.content
+    assert (
+        b"/static/portfolio/js/profile_details.js"
+        in Client().get(reverse("user_profile_details")).content
+    )
+    assert f'href="{canonical_path}"' in home_response.content.decode()
+    assert f'href="{canonical_path}"' in portfolio_response.content.decode()
+    assert details_response.status_code == 200
+    assert (
+        f'<link rel="canonical" href="http://testserver{canonical_path}">'
+        in details_response.content.decode()
+    )
+
+
+@pytest.mark.django_db
+def test_missing_resume_and_profile_photo_have_usable_fallbacks(data_setup):
+    Resume.objects.filter(user=data_setup.portfolio_user).delete()
+    data_setup.portfolio_user.profile_photo = ""
+    data_setup.portfolio_user.save(update_fields=["profile_photo"])
+    client = Client()
+
+    for route_name in ("index", "about_me", "user_profile_details"):
+        response = client.get(reverse(route_name))
+
+        assert response.status_code == 200
+        assert b"Request a resume" in response.content
+        assert b"Download Resume" not in response.content
+        assert b'src="#"' not in response.content
+        assert (
+            b"profile-photo-placeholder" in response.content
+            or b"about-home-photo-placeholder" in response.content
+        )
+        assert reverse("contact_us").encode() in response.content
+
+    Resume.objects.create(user=data_setup.portfolio_user, resume_file="")
+    response = client.get(reverse("index"))
+    assert response.status_code == 200
+    assert b"Request a resume" in response.content
+
+
+def test_previous_encrypted_skill_references_are_still_decodable():
+    legacy_reference = (
+        Fernet(_legacy_skill_reference_key()).encrypt(b"42").decode("ascii")
+    )
+
+    assert decrypt_legacy_skill_id(legacy_reference) == 42
 
 
 @pytest.mark.django_db

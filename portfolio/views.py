@@ -1,14 +1,17 @@
 import logging
+import smtplib
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.core.mail import EmailMessage
 from django.db import DatabaseError
-from django.http import JsonResponse
-from django.shortcuts import render
+from django.http import Http404, HttpResponseNotAllowed, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import get_template
+from django.utils.text import slugify
 
 from portfolio_cum_blog import settings
+from portfolio.form_submissions import is_async_submission, json_form_response
 
 from .constants import SUB_CLIENT_LEAD_EMAIL
 from .forms import ContactUs
@@ -22,7 +25,7 @@ from .models import (
     TechnicalProject,
     UserSkill,
 )
-from .utils import validate_turnstile
+from .utils import decrypt_legacy_skill_id, validate_turnstile
 
 
 logger = logging.getLogger(__name__)
@@ -102,7 +105,8 @@ def get_user_skills(user_id):
             skills[each_item.skill_category.get_category_name_display()].append(
                 {
                     each_item.skill.category_item_name: {
-                        "id": each_item.skill.id,
+                        "skill_id": each_item.skill.id,
+                        "skill_slug": slugify(each_item.skill.category_item_name),
                         "summary": each_item.summary,
                         "description": each_item.description,
                         "logo": each_item.skill.category_item_image.url,
@@ -118,7 +122,8 @@ def get_user_skills(user_id):
             skills[each_item.skill_category.get_category_name_display()] = [
                 {
                     each_item.skill.category_item_name: {
-                        "id": each_item.skill.id,
+                        "skill_id": each_item.skill.id,
+                        "skill_slug": slugify(each_item.skill.category_item_name),
                         "summary": each_item.summary,
                         "description": each_item.description,
                         "logo": each_item.skill.category_item_image.url,
@@ -185,6 +190,15 @@ def embed_social_media_links_to_context(context, obj_social_media_links):
     return context
 
 
+def get_site_social_media_context():
+    if not settings.DEFAULT_USER:
+        return {}
+    social_media_links = PortfolioUserSocialMediaLink.objects.filter(
+        user__user_id=settings.DEFAULT_USER
+    ).first()
+    return embed_social_media_links_to_context({}, social_media_links)
+
+
 def index(request):
     """Render the landing page with user profile, skills, and reviews."""
     template = "portfolio/index.html"
@@ -203,12 +217,12 @@ def index(request):
         profile_photo = (
             obj_portfolio_user.profile_photo.url
             if obj_portfolio_user.profile_photo
-            else "#"
+            else None
         )
         obj_social_media_links = get_social_media_links(obj_portfolio_user.id)
         obj_resume = Resume.objects.filter(user_id=obj_portfolio_user.id).first()
-        resume_url = "#"
-        if obj_resume:
+        resume_url = None
+        if obj_resume and obj_resume.resume_file:
             resume_url = obj_resume.resume_file.url
         context = {
             "page_title": "Home",
@@ -219,6 +233,7 @@ def index(request):
             "email": email,
             "mobile": mobile,
             "profile_photo": profile_photo,
+            "user_first_name": obj_user.first_name,
             "resume_url": resume_url,
             "about": about,
             "skills": skills,
@@ -351,7 +366,7 @@ def index(request):
 #     return redirect(reverse("index"))
 
 
-def tech_details(request, tech_id):
+def tech_details(request, skill_slug, skill_id):
     """
     Render details for one technology entry for the active/default user.
     """
@@ -361,57 +376,72 @@ def tech_details(request, tech_id):
         "banner_heading_pref": "Technology",
         "page_details": {},
     }
+    if request.method != "GET":
+        logger.warning(
+            "Tech details endpoint called with invalid HTTP method=%s",
+            request.method,
+        )
+        return HttpResponseNotAllowed(["GET"])
+
     try:
         obj_user = get_global_user()
-        if request.method == "GET":
-            obj_tech_details = UserSkill.objects.get(
-                user__id=obj_user.id, skill__id=tech_id
+        obj_tech_details = get_object_or_404(
+            UserSkill.objects.select_related("skill", "skill_category", "user"),
+            user__id=obj_user.id,
+            skill__id=skill_id,
+        )
+        canonical_skill_slug = slugify(obj_tech_details.skill.category_item_name)
+        if skill_slug != canonical_skill_slug:
+            return redirect(
+                "tech_details",
+                skill_slug=canonical_skill_slug,
+                skill_id=skill_id,
+                permanent=True,
             )
-            obj_social_media_links = get_social_media_links(
-                obj_tech_details.user.user_portfolio.id
+
+        obj_social_media_links = get_social_media_links(
+            obj_tech_details.user.user_portfolio.id
+        )
+        context = embed_social_media_links_to_context(context, obj_social_media_links)
+        breadcrumb_mid_item_cat_list = (
+            obj_tech_details.skill_category.get_category_name_display().split()
+        )
+        if len(breadcrumb_mid_item_cat_list) > 1:
+            context["page_details"]["heading"] = (
+                f"{obj_tech_details.skill.category_item_name} "
+                f"{breadcrumb_mid_item_cat_list[0]} "
+                f"{breadcrumb_mid_item_cat_list[1]}"
             )
-            context = embed_social_media_links_to_context(
-                context, obj_social_media_links
-            )
-            breadcrumb_mid_item_cat_list = (
-                obj_tech_details.skill_category.get_category_name_display().split()
-            )
-            if len(breadcrumb_mid_item_cat_list) > 1:
-                context["page_details"]["heading"] = (
-                    f"{obj_tech_details.skill.category_item_name} "
-                    f"{breadcrumb_mid_item_cat_list[0]} "
-                    f"{breadcrumb_mid_item_cat_list[1]}"
-                )
-            else:
-                context["page_details"]["heading"] = (
-                    f"{obj_tech_details.skill.category_item_name} "
-                    f"{obj_tech_details.skill_category.get_category_name_display()}"
-                )
-            context["page_details"][
-                "breadcrumb_mid_item"
-            ] = obj_tech_details.skill.category_item_name
-            context["page_details"]["summary"] = obj_tech_details.summary
-            context["page_details"]["description"] = obj_tech_details.description
-            context["page_details"]["rating"] = [
-                i for i in range(int(obj_tech_details.rating_out_of_five))
-            ]
-            context["page_details"][
-                "total_experience"
-            ] = obj_tech_details.get_total_experience_in_year_display()
-            context["page_details"]["last_used"] = obj_tech_details.last_used
-            context["page_details"][
-                "image"
-            ] = obj_tech_details.skill.category_item_image.url
         else:
-            logger.warning(
-                "Tech details endpoint called with invalid HTTP method=%s",
-                request.method,
+            context["page_details"]["heading"] = (
+                f"{obj_tech_details.skill.category_item_name} "
+                f"{obj_tech_details.skill_category.get_category_name_display()}"
             )
-            context["error"] = f"Invalid request method: {request.method}!"
-    except UserSkill.DoesNotExist as err:
-        logger.exception("Tech details not found for tech_id=%s", tech_id)
+        context["page_details"][
+            "breadcrumb_mid_item"
+        ] = obj_tech_details.skill.category_item_name
+        context["page_details"]["summary"] = obj_tech_details.summary
+        context["page_details"]["description"] = obj_tech_details.description
+        context["page_details"]["rating"] = [
+            i for i in range(int(obj_tech_details.rating_out_of_five))
+        ]
+        context["page_details"][
+            "total_experience"
+        ] = obj_tech_details.get_total_experience_in_year_display()
+        context["page_details"]["last_used"] = obj_tech_details.last_used
+        context["page_details"][
+            "image"
+        ] = obj_tech_details.skill.category_item_image.url
+        context["page_title"] = (
+            f"{obj_tech_details.skill.category_item_name} "
+            f"{obj_tech_details.skill_category.get_category_name_display()}"
+        )
+        context["canonical_url"] = request.build_absolute_uri(request.path)
+    except Http404:
+        logger.info("Technology details not found for skill_id=%s", skill_id)
         context["page_details"] = None
-        context["exception"] = err.__str__()
+        context["page_title"] = "Technology not found"
+        return render(request, template, context, status=404)
     except (
         ObjectDoesNotExist,
         ValidationError,
@@ -420,10 +450,33 @@ def tech_details(request, tech_id):
         TypeError,
         ValueError,
     ) as err:
-        logger.exception("Failed to render tech details for tech_id=%s", tech_id)
+        logger.exception("Failed to render tech details for skill_id=%s", skill_id)
         context["page_details"] = None
         context["exception"] = err.__str__()
     return render(request, template, context)
+
+
+def legacy_tech_details(request, skill_slug, tech_reference):
+    """Redirect previously indexed encrypted skill URLs to their canonical URLs."""
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    try:
+        skill_id = decrypt_legacy_skill_id(tech_reference)
+    except ValueError as err:
+        raise Http404("Technology not found") from err
+
+    obj_user = get_global_user()
+    obj_tech_details = get_object_or_404(
+        UserSkill.objects.select_related("skill"),
+        user__id=obj_user.id,
+        skill__id=skill_id,
+    )
+    return redirect(
+        "tech_details",
+        skill_slug=slugify(obj_tech_details.skill.category_item_name),
+        skill_id=obj_tech_details.skill_id,
+        permanent=True,
+    )
 
 
 def new_client_feed(request):
@@ -490,50 +543,78 @@ def contact_us(request):
     turnstile_secret_key = settings.TURNSTILE_SECRET_KEY
     template = "portfolio/contact_us.html"
     context = {"page_title": "Contact us", "turnstile_site_key": turnstile_site_key}
+    async_request = is_async_submission(request)
+    form = (
+        ContactUs(request.POST, request.FILES)
+        if request.method == "POST"
+        else ContactUs()
+    )
     try:
-        obj_user = get_global_user()
         if request.method == "POST":
             token = request.POST.get("cf-turnstile-response")
 
-            # 2. Extract IP from request.headers and request.META
             x_forwarded_for = request.headers.get("X-Forwarded-For")
             if x_forwarded_for:
-                # X-Forwarded-For can contain a comma-separated list of IPs; the client IP is the first one
                 remoteip = x_forwarded_for.split(",")[0].strip()
             else:
                 remoteip = request.headers.get("CF-Connecting-IP") or request.META.get(
                     "REMOTE_ADDR"
                 )
 
-            # 3. Validate the token
             validation = validate_turnstile(token, turnstile_secret_key, remoteip)
-
-            if validation["success"]:
-                form = ContactUs(request.POST, request.FILES)
-                if form.is_valid():
-                    form.save()
-                    email_data = {
-                        "client_name": request.POST["client_name"],
-                        "client_email": request.POST["client_email"],
-                        "subject": request.POST["subject"],
-                        "message": request.POST["message"],
-                    }
+            verified = (
+                isinstance(validation, dict) and validation.get("success") is True
+            )
+            if verified and form.is_valid():
+                email_data = {
+                    "client_name": form.cleaned_data["client_name"],
+                    "client_email": form.cleaned_data["client_email"],
+                    "subject": form.cleaned_data["subject"],
+                    "message": form.cleaned_data["message"],
+                }
+                form.save()
+                try:
                     send_new_client_lead_mail(email_data)
-                    logger.info(
-                        "Contact form submitted successfully for email=%s",
-                        email_data["client_email"],
+                    response_message = (
+                        "Thanks for getting in touch. Your message has been received."
                     )
-                    context["response"] = "success"
-                    form = ContactUs()
-                else:
-                    logger.warning("Contact form validation failed")
-                    context["response"] = "error"
-            else:
-                logger.exception("SOME BOT ATTEMPTS OBSERVED!")
-                context["response"] = "error"
+                except (smtplib.SMTPException, OSError):
+                    logger.exception(
+                        "Contact inquiry saved but acknowledgement email failed"
+                    )
+                    response_message = (
+                        "Your inquiry has been saved, but its confirmation email "
+                        "could not be sent. Please don't submit it again."
+                    )
+                logger.info(
+                    "Contact form submitted successfully for email=%s",
+                    email_data["client_email"],
+                )
+                context["response"] = "success"
+                context["responseMessage"] = response_message
+                if async_request:
+                    return json_form_response(True, response_message)
                 form = ContactUs()
-        else:
-            form = ContactUs()
+            elif verified:
+                logger.warning("Contact form validation failed")
+                context["response"] = "error"
+                if async_request:
+                    return json_form_response(
+                        False,
+                        "Please correct the highlighted fields and try again.",
+                        errors=form.errors.get_json_data(),
+                        status=400,
+                    )
+            else:
+                logger.warning("Contact form failed Turnstile verification")
+                context["response"] = "error"
+                if async_request:
+                    return json_form_response(
+                        False,
+                        "Please complete the security check before submitting.",
+                        status=400,
+                    )
+        obj_user = get_global_user()
         try:
             obj_user_address = PortfolioUserAddress.objects.get(
                 user_id=obj_user.user_portfolio.id
@@ -560,7 +641,14 @@ def contact_us(request):
         ValueError,
     ) as err:
         logger.exception("Failed to process contact-us request")
+        if async_request:
+            return json_form_response(
+                False,
+                "We couldn’t submit the form right now. Please try again.",
+                status=500,
+            )
         context["exception"] = err.__str__()
+        context["form"] = form
     return render(request, template, context)
 
 
@@ -580,12 +668,17 @@ def about_me(request):
             context["profile_photo"] = (
                 obj_user.user_portfolio.profile_photo.url
                 if obj_user.user_portfolio.profile_photo
-                else "#"
+                else None
             )
             obj_resume = Resume.objects.filter(
                 user_id=obj_user.user_portfolio.id
             ).first()
-            context["resume_url"] = obj_resume.resume_file.url if obj_resume else "#"
+            context["resume_url"] = (
+                obj_resume.resume_file.url
+                if obj_resume and obj_resume.resume_file
+                else None
+            )
+            context["user_first_name"] = obj_user.first_name
             customer_reviews = get_customer_reviews()
             obj_social_media_links = get_social_media_links(obj_user.user_portfolio.id)
             context = embed_social_media_links_to_context(
@@ -658,9 +751,17 @@ def user_profile_details(request, user_id=None):
             context["mobile"] = obj_portfolio_user.mobile
             context["email"] = obj_portfolio_user.user.email
             context["about"] = obj_portfolio_user.about
-            context["profile_photo"] = obj_portfolio_user.profile_photo.url
+            context["profile_photo"] = (
+                obj_portfolio_user.profile_photo.url
+                if obj_portfolio_user.profile_photo
+                else None
+            )
             context["user_first_name"] = obj_portfolio_user.user.first_name
-            context["resume_url"] = obj_resume.resume_file.url if obj_resume else "#"
+            context["resume_url"] = (
+                obj_resume.resume_file.url
+                if obj_resume and obj_resume.resume_file
+                else None
+            )
             context["skills"] = skills
             context = embed_social_media_links_to_context(
                 context, obj_social_media_links
