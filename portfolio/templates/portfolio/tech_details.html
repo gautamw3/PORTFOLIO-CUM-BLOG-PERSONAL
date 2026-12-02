@@ -6,74 +6,71 @@
 {% load static %}
 
 {% if page_details %}
-<!--================ Start portfolio Banner Area =================-->
-	<section class="banner_area modern-banner">
+	<section class="banner_area modern-banner skill-detail-banner">
 		<div class="banner_inner d-flex align-items-center justify-content-center">
 			<div class="container text-center">
 				<div class="banner-panel">
-					<span class="banner-kicker">Tech Deep Dive</span>
-					<h1>{{ banner_heading_pref }} Details</h1>
-					<p class="banner-subtitle">{{ page_details.summary }}</p>
-					<ul class="banner-skill-tags">
-						<li>{{ page_details.breadcrumb_mid_item }}</li>
-						<li>Hands-on Experience</li>
-						<li>Production Ready</li>
-					</ul>
+					<span class="banner-kicker">Skill profile</span>
+					<h1>{{ page_details.heading }}</h1>
 					<nav class="breadcrumb-wrapper">
 						<a href="{% url 'index' %}" class="breadcrumb-link">Home</a>
 						<span class="breadcrumb-separator">/</span>
 						<a href="{% url 'user_portfolio' %}" class="breadcrumb-link">Portfolio</a>
 						<span class="breadcrumb-separator">/</span>
-						<span class="breadcrumb-current">{{ page_details.breadcrumb_mid_item }}</span>
-						<span class="breadcrumb-separator">/</span>
-						<span class="breadcrumb-current">Details</span>
+						<span class="breadcrumb-current">{{ page_details.heading }}</span>
 					</nav>
 				</div>
 			</div>
 		</div>
 	</section>
-	<!--================ End Portfolio Banner Area =================-->
 
-	<!--================ Start Portfolio Details Area =================-->
-	<section class="portfolio_details_area section_gap">
+	<section class="portfolio_details_area section_gap skill-detail-area">
 		<div class="container">
-			<div class="portfolio_details_inner section-panel">
-				<div class="row">
-					<div class="col-md-6">
-						<div class="left_img">
-							<img class="img-fluid" src="{{ page_details.image }}" alt="">
+			<article class="skill-detail-card">
+				<div class="row align-items-center">
+					<div class="col-md-5">
+						<div class="skill-detail-logo">
+							<img src="{{ page_details.image }}" alt="{{ page_details.heading }} logo">
 						</div>
 					</div>
-					<div class="offset-md-1 col-md-5">
-						<div class="portfolio_right_text mt-30">
-							<h4>{{ page_details.heading }}</h4>
-							<p>{{ page_details.summary }}</p>
-							<ul class="list">
-								<li>
-									<span>Rating</span>:
+					<div class="col-md-7">
+						<div class="skill-detail-overview">
+							<p class="skill-detail-eyebrow">Skill overview</p>
+							<h2>{{ page_details.heading }}</h2>
+							<p class="skill-detail-category"><span>Category</span>{{ page_details.category_name }}</p>
+							<p class="skill-detail-summary">{{ page_details.summary }}</p>
+							<dl class="skill-detail-facts">
+								<div>
+									<dt>Rating</dt>
+									<dd aria-label="{{ page_details.rating|length }} out of 5 stars">
 									{% for each_item in page_details.rating %}
-										<i class="fas fa-star"></i>
+										<i class="fas fa-star" aria-hidden="true"></i>
 									{% endfor %}
-								</li>
-								<li><span>Experience</span>: {{ page_details.total_experience }}</li>
-								<li><span>Last used</span>: {{ page_details.last_used }}</li>
-							</ul>
+									</dd>
+								</div>
+								<div><dt>Experience</dt><dd>{{ page_details.total_experience }}</dd></div>
+								<div><dt>Last used</dt><dd><time datetime="{{ page_details.last_used|date:'Y-m-d' }}">{{ page_details.last_used|date:"F Y" }}</time></dd></div>
+							</dl>
 							{% if github or linkedin or tweeter or instagram %}
-							<ul class="list social_details">
-								{% if github %}<li><a href="{{ github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github fa-2x" aria-hidden="true"></i></a></li>{% endif %}
-								{% if linkedin %}<li><a href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin fa-2x" aria-hidden="true"></i></a></li>{% endif %}
-								{% if tweeter %}<li><a href="{{ tweeter }}" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter fa-2x" aria-hidden="true"></i></a></li>{% endif %}
-								{% if instagram %}<li><a href="{{ instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram fa-2x" aria-hidden="true"></i></a></li>{% endif %}
+							<ul class="skill-detail-socials" aria-label="Social profiles">
+								{% if github %}<li><a href="{{ github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>{% endif %}
+								{% if linkedin %}<li><a href="{{ linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a></li>{% endif %}
+								{% if tweeter %}<li><a href="{{ tweeter }}" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)"><i class="fab fa-twitter" aria-hidden="true"></i></a></li>{% endif %}
+								{% if instagram %}<li><a href="{{ instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a></li>{% endif %}
 							</ul>
 							{% endif %}
 						</div>
 					</div>
 				</div>
-				<div>{{ page_details.description|safe }}</div>
-			</div>
+				{% if page_details.description %}
+				<section class="skill-detail-description">
+					<h3>About this skill</h3>
+					<div>{{ page_details.description|safe }}</div>
+				</section>
+				{% endif %}
+			</article>
 		</div>
 	</section>
-	<!--================ Start Portfolio Details Area =================-->
 {% else %}
 <main class="container py-5">
 	<h1>Technology not found</h1>

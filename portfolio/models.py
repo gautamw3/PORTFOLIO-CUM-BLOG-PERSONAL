@@ -93,28 +93,15 @@ class PortfolioUserSocialMediaLink(models.Model):
 
 class SkillCategory(models.Model):
     """
-    Model which stores all the skills category
+    Model which stores skill categories managed through the admin
     """
 
-    SKILL_CATEGORIES = (
-        ("PLBE", "Programming languages"),
-        ("FRME", "Frameworks"),
-        ("DBMS", "Databases"),
-        ("OPRS", "Operating systems"),
-        ("MCHL", "Machine learning"),
-        ("NLPR", "Natural language processing"),
-        ("WEBT", "Web Technologies"),
-        ("DVPS", "DevOps"),
-        ("VCS", "Version Control System"),
-        ("AGIL", "Agile Development Tools"),
-    )
-
-    category_name = models.CharField(max_length=4, choices=SKILL_CATEGORIES)
+    category_name = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"{self.get_category_name_display()}"
+        return self.category_name
 
     class Meta:
         verbose_name = "Skill Category"
@@ -135,10 +122,7 @@ class Skill(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return (
-            f"{self.category_item_name} | "
-            f"{self.skill_category.get_category_name_display()}"
-        )
+        return f"{self.category_item_name} | " f"{self.skill_category.category_name}"
 
     class Meta:
         verbose_name = "Skill"
@@ -206,52 +190,13 @@ class UserSkill(models.Model):
     def __str__(self):
         return (
             f"{self.user.first_name} {self.user.last_name} | "
-            f"{self.skill_category.get_category_name_display()} | "
+            f"{self.skill_category.category_name} | "
             f"{self.skill.category_item_name}"
         )
 
     class Meta:
         verbose_name = "User Skill"
         verbose_name_plural = "User Skills"
-
-
-class Review(models.Model):
-    """
-    Stores and manages the customer reviews
-    """
-
-    reviewer_name = models.CharField(max_length=100, null=False, blank=False)
-    reviewer_rating = models.CharField(
-        max_length=1, null=False, blank=False, choices=UserSkill.STAR_RATINGS
-    )
-    review_description = CKEditor5Field(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.reviewer_name
-
-    class Meta:
-        verbose_name = "Customer Review"
-        verbose_name_plural = "Customer Reviews"
-
-
-class NewClient(models.Model):
-    """
-    Stores the email addresses of the new clients who came across
-    the application and shown interest
-    """
-
-    client_email = models.EmailField()
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def __str__(self):
-        return self.client_email
-
-    class Meta:
-        verbose_name = "Client email"
-        verbose_name_plural = "Client emails"
 
 
 class ClientLead(models.Model):

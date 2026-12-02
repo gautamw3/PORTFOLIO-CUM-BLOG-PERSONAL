@@ -1,4 +1,3 @@
-import json
 from datetime import date
 from types import SimpleNamespace
 
@@ -11,12 +10,10 @@ from django.urls import reverse
 from portfolio import views
 from portfolio.utils import _legacy_skill_reference_key, decrypt_legacy_skill_id
 from portfolio.models import (
-    NewClient,
     PortfolioUser,
     PortfolioUserAddress,
     PortfolioUserSocialMediaLink,
     Resume,
-    Review,
     Skill,
     SkillCategory,
     TechnicalProject,
@@ -72,7 +69,7 @@ def data_setup(db, monkeypatch):
         tweeter="https://twitter.com/base",
         instagram="https://instagram.com/base",
     )
-    skill_category = SkillCategory.objects.create(category_name="PLBE")
+    skill_category = SkillCategory.objects.create(category_name="Programming languages")
     skill = Skill.objects.create(
         skill_category=skill_category,
         category_item_name="Python",
@@ -87,11 +84,6 @@ def data_setup(db, monkeypatch):
         rating_out_of_five="4",
         total_experience_in_year="5",
         last_used=date(2025, 1, 1),
-    )
-    Review.objects.create(
-        reviewer_name="Jane",
-        reviewer_rating="5",
-        review_description="Great work",
     )
     Resume.objects.create(
         user=portfolio_user,
@@ -109,9 +101,6 @@ def data_setup(db, monkeypatch):
 
 @pytest.mark.django_db
 def test_helper_functions(data_setup):
-    response_obj = views.get_global_response(None)
-    assert {"response", "responseMessage", "responseMessageInfo"} == set(response_obj)
-
     user = views.get_global_user(None)
     assert user.id == data_setup.user.id
 
@@ -121,9 +110,6 @@ def test_helper_functions(data_setup):
     python_skill = skills["Programming languages"][0]["Python"]
     assert python_skill["skill_id"] == data_setup.skill.id
     assert "tech_reference" not in python_skill
-
-    reviews = views.get_customer_reviews()
-    assert len(reviews) >= 1
 
 
 @pytest.mark.django_db
@@ -213,6 +199,10 @@ def test_tech_details_success_and_invalid_method(rf, rendered, data_setup):
     success = views.tech_details(request, "python", data_setup.skill.id)
     assert success["template"] == "portfolio/tech_details.html"
     assert success["context"]["page_details"]["breadcrumb_mid_item"] == "Python"
+    assert success["context"]["page_details"]["heading"] == "Python"
+    assert (
+        success["context"]["page_details"]["category_name"] == "Programming languages"
+    )
     assert success["context"]["canonical_url"].endswith(
         f"/technology/python/{data_setup.skill.id}/"
     )
@@ -281,6 +271,8 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     assert f'href="{canonical_path}"' in home_response.content.decode()
     assert f'href="{canonical_path}"' in portfolio_response.content.decode()
     assert details_response.status_code == 200
+    assert b"Programming languages" in details_response.content
+    assert b"<h2>Python</h2>" in details_response.content
     assert (
         f'<link rel="canonical" href="http://testserver{canonical_path}">'
         in details_response.content.decode()
@@ -319,23 +311,6 @@ def test_previous_encrypted_skill_references_are_still_decodable():
     )
 
     assert decrypt_legacy_skill_id(legacy_reference) == 42
-
-
-@pytest.mark.django_db
-def test_new_client_feed_branches(rf):
-    success_req = rf.post("/new_client_feed/", {"new_client_email": "new@example.com"})
-    success_payload = json.loads(views.new_client_feed(success_req).content.decode())
-    assert success_payload["response"] == "success"
-    assert NewClient.objects.filter(client_email="new@example.com").exists()
-
-    missing_req = rf.post("/new_client_feed/", {})
-    missing_payload = json.loads(views.new_client_feed(missing_req).content.decode())
-    assert missing_payload["response"] == "error"
-
-    method_payload = json.loads(
-        views.new_client_feed(rf.get("/new_client_feed/")).content.decode()
-    )
-    assert method_payload["response"] == "error"
 
 
 @pytest.mark.django_db

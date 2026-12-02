@@ -80,39 +80,4 @@
 	</div>
 </section>
 
-<section class="about-section about-home-testimonials pt-0">
-	<div class="container">
-		<div class="section-title text-center mb-4">
-			<h2>Client Reviews</h2>
-		</div>
-		<div class="glide">
-			<div class="glide__track" data-glide-el="track">
-				<ul class="glide__slides">
-				{% for each_review in customer_reviews %}
-					<li class="glide__slide">
-						<div class="testimonial-card fade-in">
-							<p class="testimonial-text">
-								<i class="fas fa-quote-left mr-2"></i>
-								{{ each_review.description|striptags }}
-								<i class="fas fa-quote-right ml-2"></i>
-							</p>
-							<div class="testimonial-stars">
-								{% for each_rating_item in each_review.rating %}
-									<i class="fas fa-star"></i>
-								{% endfor %}
-							</div>
-							<h5 class="testimonial-author">— {{ each_review.reviewer }}</h5>
-						</div>
-					</li>
-				{% endfor %}
-				</ul>
-			</div>
-			<div class="glide__bullets text-center mt-3" data-glide-el="controls[nav]">
-				{% for each_review in customer_reviews %}
-					<button class="glide__bullet" data-glide-dir="={{ forloop.counter0 }}"></button>
-				{% endfor %}
-			</div>
-		</div>
-	</div>
-</section>
 {% endblock %}
