@@ -6,14 +6,14 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('portfolio', '0039_flexible_skill_categories'),
+        ("portfolio", "0039_flexible_skill_categories"),
     ]
 
     operations = [
         migrations.DeleteModel(
-            name='NewClient',
+            name="NewClient",
         ),
         migrations.DeleteModel(
-            name='Review',
+            name="Review",
         ),
     ]

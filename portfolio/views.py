@@ -360,12 +360,10 @@ def tech_details(request, skill_slug, skill_id):
             obj_tech_details.user.user_portfolio.id
         )
         context = embed_social_media_links_to_context(context, obj_social_media_links)
-        context["page_details"]["heading"] = (
-            obj_tech_details.skill.category_item_name
-        )
-        context["page_details"]["category_name"] = (
-            obj_tech_details.skill.skill_category.category_name
-        )
+        context["page_details"]["heading"] = obj_tech_details.skill.category_item_name
+        context["page_details"][
+            "category_name"
+        ] = obj_tech_details.skill.skill_category.category_name
         context["page_details"][
             "breadcrumb_mid_item"
         ] = obj_tech_details.skill.category_item_name

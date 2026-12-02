@@ -69,9 +69,7 @@ def data_setup(db, monkeypatch):
         tweeter="https://twitter.com/base",
         instagram="https://instagram.com/base",
     )
-    skill_category = SkillCategory.objects.create(
-        category_name="Programming languages"
-    )
+    skill_category = SkillCategory.objects.create(category_name="Programming languages")
     skill = Skill.objects.create(
         skill_category=skill_category,
         category_item_name="Python",
@@ -112,6 +110,7 @@ def test_helper_functions(data_setup):
     python_skill = skills["Programming languages"][0]["Python"]
     assert python_skill["skill_id"] == data_setup.skill.id
     assert "tech_reference" not in python_skill
+
 
 @pytest.mark.django_db
 def test_get_user_skills_sorts_by_rating_without_changing_progress_colors(data_setup):
@@ -202,8 +201,7 @@ def test_tech_details_success_and_invalid_method(rf, rendered, data_setup):
     assert success["context"]["page_details"]["breadcrumb_mid_item"] == "Python"
     assert success["context"]["page_details"]["heading"] == "Python"
     assert (
-        success["context"]["page_details"]["category_name"]
-        == "Programming languages"
+        success["context"]["page_details"]["category_name"] == "Programming languages"
     )
     assert success["context"]["canonical_url"].endswith(
         f"/technology/python/{data_setup.skill.id}/"

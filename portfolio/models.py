@@ -122,10 +122,7 @@ class Skill(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return (
-            f"{self.category_item_name} | "
-            f"{self.skill_category.category_name}"
-        )
+        return f"{self.category_item_name} | " f"{self.skill_category.category_name}"
 
     class Meta:
         verbose_name = "Skill"
