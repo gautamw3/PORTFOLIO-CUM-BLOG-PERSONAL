@@ -203,6 +203,8 @@ def test_tech_details_success_and_invalid_method(rf, rendered, data_setup):
     assert (
         success["context"]["page_details"]["category_name"] == "Programming languages"
     )
+    resume = Resume.objects.get(user=data_setup.portfolio_user)
+    assert success["context"]["resume_url"] == resume.resume_file.url
     assert success["context"]["canonical_url"].endswith(
         f"/technology/python/{data_setup.skill.id}/"
     )
@@ -330,7 +332,10 @@ def test_home_about_section_and_resume_card_render_in_order(data_setup):
     assert "Need a premium build?" not in content
     assert 'class="glass p-4 h-100">' in content
     assert 'class="glass home-resume-callout"' in content
-    assert 'class="btn btn-ghost home-resume-button">Download Resume</a>' in content
+    assert (
+        'class="btn resume-download-button home-resume-button">Download Resume</a>'
+        in content
+    )
     assert (
         content.index("About Me")
         < content.index("Read More")
@@ -415,6 +420,54 @@ def test_about_me_and_user_portfolio(rf, rendered, data_setup):
     portfolio_request.user = data_setup.user
     portfolio_result = views.user_portfolio(portfolio_request)
     assert portfolio_result["template"] == "portfolio/portfolio.html"
+    resume = Resume.objects.get(user=data_setup.portfolio_user)
+    assert portfolio_result["context"]["resume_url"] == resume.resume_file.url
+
+
+@pytest.mark.django_db
+def test_portfolio_pages_render_resume_button_and_menu_in_requested_order(data_setup):
+    client = Client()
+    urls = (
+        reverse("user_portfolio"),
+        reverse(
+            "tech_details",
+            kwargs={
+                "skill_slug": "python",
+                "skill_id": data_setup.skill.id,
+            },
+        ),
+    )
+
+    for url in urls:
+        response = client.get(url)
+        content = response.content.decode()
+
+        assert response.status_code == 200
+        assert "Download Resume" in content
+        assert 'href="/media/portfolio/resume/base_resume.pdf"' in content
+        if url == urls[1]:
+            skill_card = content.split('<article class="skill-detail-card">', 1)[
+                1
+            ].split("</article>", 1)[0]
+            assert 'class="resume-download-cta"' in skill_card
+            assert skill_card.index("About this skill") < skill_card.index(
+                "resume-download-cta"
+            )
+        else:
+            assert 'class="resume-download-cta"' in content
+
+        navigation = content.split(
+            '<ul class="navbar-nav ml-auto align-items-lg-center">', 1
+        )[1].split("</ul>", 1)[0]
+        menu_order = (
+            navigation.index(">Home</a>"),
+            navigation.index(">About</a>"),
+            navigation.index('id="portfolioDropdown"'),
+            navigation.index(">Services</a>"),
+            navigation.index(">Blog</a>"),
+            navigation.index(">Contact</a>"),
+        )
+        assert menu_order == tuple(sorted(menu_order))
 
 
 @pytest.mark.django_db

@@ -359,6 +359,14 @@ def tech_details(request, skill_slug, skill_id):
         obj_social_media_links = get_social_media_links(
             obj_tech_details.user.user_portfolio.id
         )
+        obj_resume = Resume.objects.filter(
+            user_id=obj_tech_details.user.user_portfolio.id
+        ).first()
+        context["resume_url"] = (
+            obj_resume.resume_file.url
+            if obj_resume and obj_resume.resume_file
+            else None
+        )
         context = embed_social_media_links_to_context(context, obj_social_media_links)
         context["page_details"]["heading"] = obj_tech_details.skill.category_item_name
         context["page_details"][
@@ -614,9 +622,17 @@ def user_portfolio(request):
         if request.method == "GET":
             obj_social_media_links = get_social_media_links(obj_user.user_portfolio.id)
             skills = get_user_skills(obj_user.id)
+            obj_resume = Resume.objects.filter(
+                user_id=obj_user.user_portfolio.id
+            ).first()
             context["heading"] = obj_user.user_portfolio.heading
             context["headline"] = obj_user.user_portfolio.headline
             context["skills"] = skills
+            context["resume_url"] = (
+                obj_resume.resume_file.url
+                if obj_resume and obj_resume.resume_file
+                else None
+            )
             context = embed_social_media_links_to_context(
                 context, obj_social_media_links
             )
