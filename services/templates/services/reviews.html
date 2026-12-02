@@ -1,0 +1,143 @@
+{% extends 'portfolio/base_templates/base.html' %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block meta_description %}Reviews and feedback about technical and professional work.{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'services/css/reviews.css' %}">{% endblock %}
+{% block pagecontent %}
+<section class="reviews-hero">
+  <div class="container reviews-hero-content">
+    <span class="reviews-hero-kicker">Reviews</span>
+    <h1>Reviews &amp; recommendations</h1>
+    <p>A considered collection of feedback on engineering, delivery, and collaboration.</p>
+    <nav class="reviews-breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'index' %}">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{% url 'services:service_list' %}">Services</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Reviews</span>
+    </nav>
+  </div>
+</section>
+
+<main class="reviews-page">
+  <div class="container">
+    <section class="reviews-page-panel" aria-labelledby="reviews-page-title">
+      <div class="reviews-page-heading">
+        <div>
+          <p class="reviews-eyebrow">Shared experiences</p>
+          <h2 id="reviews-page-title">Feedback from collaborators</h2>
+          <p class="reviews-page-intro">Browse recent reviews or share your experience.</p>
+        </div>
+        <button class="reviews-write-button" type="button" data-open-review-modal>
+          {% if editing_review %}Edit your review{% else %}Write a review{% endif %}
+        </button>
+      </div>
+
+      <div class="reviews-disclosure" role="note">
+        Sample reviews are fictional and clearly labeled. New reviews are published immediately.
+      </div>
+
+      {% if editing_review %}
+        <div class="reviews-edit-note" role="status">
+          Your review is published. You can edit it for up to 12 hours after submission.
+        </div>
+      {% endif %}
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="reviews-message reviews-message--{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="reviews-grid">
+        {% for review in page_obj %}
+          <article class="reviews-list-card">
+            <div class="reviews-card-topline">
+              <div class="reviews-stars" aria-label="Rated {{ review.get_reviewer_rating_display }} out of 5">
+                {% for star in review.rating_stars %}<i class="fas fa-star" aria-hidden="true"></i>{% endfor %}
+              </div>
+              {% if review.is_sample %}<span class="reviews-sample-badge">Sample review</span>{% endif %}
+            </div>
+            <blockquote>{{ review.review_description|linebreaksbr }}</blockquote>
+            <h3>{{ review.reviewer_name }}</h3>
+          </article>
+        {% empty %}
+          <div class="reviews-empty-card">
+            <span class="reviews-empty-mark" aria-hidden="true">R</span>
+            <h3>No reviews yet</h3>
+            <p>Be the first to share a review.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="reviews-pagination" aria-label="Review pages">
+          {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page">&laquo; Previous</a>
+          {% endif %}
+          {% for page_number in page_obj.paginator.page_range %}
+            {% if page_number == page_obj.number %}
+              <span aria-current="page">{{ page_number }}</span>
+            {% else %}
+              <a href="?page={{ page_number }}">{{ page_number }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" aria-label="Next page">Next &raquo;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+</main>
+
+<div class="modal fade review-submission-modal" id="reviewSubmissionModal" tabindex="-1" role="dialog" aria-labelledby="reviewSubmissionModalTitle" aria-hidden="true" data-open-initially="{{ open_review_modal|yesno:'true,false' }}" data-has-editable-review="{{ editing_review|yesno:'true,false' }}">
+  <div class="modal-dialog review-modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <p class="reviews-eyebrow mb-1">Share your experience</p>
+          <h2 class="modal-title" id="reviewSubmissionModalTitle">
+            {% if editing_review %}Edit your review{% else %}Write a review{% endif %}
+          </h2>
+        </div>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form method="post" action="{% url 'reviews' %}" novalidate>
+        {% csrf_token %}
+        {% if editing_review %}<input type="hidden" name="edit_review" value="1">{% endif %}
+        <div class="modal-body">
+          {% if editing_review %}
+            <p class="reviews-form-note">You can make changes until your 12-hour edit window ends.</p>
+          {% else %}
+            <p class="reviews-form-note">Your review will be published immediately and can be edited for 12 hours.</p>
+          {% endif %}
+          {% if review_form.non_field_errors %}<div class="alert alert-danger">{{ review_form.non_field_errors }}</div>{% endif %}
+          <div class="form-group">
+            <label for="{{ review_form.reviewer_name.id_for_label }}">{{ review_form.reviewer_name.label }}</label>
+            {{ review_form.reviewer_name }}
+            {% for error in review_form.reviewer_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="form-group">
+            <label for="{{ review_form.reviewer_rating.id_for_label }}">{{ review_form.reviewer_rating.label }}</label>
+            {{ review_form.reviewer_rating }}
+            {% for error in review_form.reviewer_rating.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="form-group mb-0">
+            <label for="{{ review_form.review_description.id_for_label }}">{{ review_form.review_description.label }}</label>
+            {{ review_form.review_description }}
+            {% for error in review_form.review_description.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block page_scripts %}<script src="{% static 'services/js/reviews.js' %}" defer></script>{% endblock %}

@@ -2,7 +2,10 @@
 {% load static %}
 {% block title %}{{ page_title }}{% endblock %}
 {% block meta_description %}{{ service.seo_description|default:service.summary }}{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'services/css/service_detail.css' %}">{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'services/css/service_detail.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/reviews.css' %}">
+{% endblock %}
 {% block pagecontent %}
 
 <main class="service-detail">
@@ -29,5 +32,7 @@
       </aside>
     </div>
   </section>
+  {% include "services/reviews_section.html" %}
 </main>
 {% endblock %}
+{% block page_scripts %}<script src="{% static 'services/js/reviews.js' %}" defer></script>{% endblock %}

@@ -26,3 +26,34 @@ class ServicePage(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Review(models.Model):
+    """Public reviews and clearly identified fictional samples."""
+
+    reviewer_name = models.CharField(max_length=100)
+    reviewer_rating = models.CharField(
+        max_length=1,
+        choices=tuple((str(rating), str(rating)) for rating in range(1, 6)),
+    )
+    review_description = models.TextField(max_length=2000, null=True, blank=True)
+    is_sample = models.BooleanField(default=False)
+    edit_token_hash = models.CharField(
+        max_length=64, null=True, blank=True, unique=True
+    )
+    edit_token_expires_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def rating_stars(self):
+        return range(int(self.reviewer_rating))
+
+    def __str__(self):
+        sample_label = " (fictional sample)" if self.is_sample else ""
+        return f"{self.reviewer_name}{sample_label}"
+
+    class Meta:
+        ordering = ("-created_at", "-pk")
+        verbose_name = "Review"
+        verbose_name_plural = "Reviews"

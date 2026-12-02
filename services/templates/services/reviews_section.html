@@ -1,0 +1,45 @@
+<section class="reviews-section{% if compact_reviews %} reviews-section--compact{% endif %}">
+  <div class="container">
+    <div class="reviews-section-heading">
+      <div>
+        <p class="reviews-eyebrow">Kind words</p>
+        <h2>Reviews</h2>
+      </div>
+      <a class="reviews-more-link" href="{% url 'reviews' %}" aria-label="More reviews">More</a>
+    </div>
+    <p class="reviews-sample-note">
+      Fictional sample reviews are clearly labeled and are not client endorsements.
+    </p>
+    {% if featured_reviews %}
+      <div class="reviews-carousel" data-review-carousel role="region" aria-label="Featured reviews" aria-roledescription="carousel">
+        <div class="reviews-carousel-track">
+          {% for review in featured_reviews %}
+            <article
+              class="reviews-card reviews-slide{% if forloop.first %} is-active{% endif %}"
+              data-review-slide
+              aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+              aria-roledescription="slide"
+              aria-label="Review {{ forloop.counter }}"
+              {% if not forloop.first %}inert{% endif %}
+            >
+              <div class="reviews-card-topline">
+                <div class="reviews-stars" aria-label="Rated {{ review.get_reviewer_rating_display }} out of 5">
+                  {% for star in review.rating_stars %}<i class="fas fa-star" aria-hidden="true"></i>{% endfor %}
+                </div>
+                {% if review.is_sample %}<span class="reviews-sample-badge">Sample review</span>{% endif %}
+              </div>
+              <h3>{{ review.reviewer_name }}</h3>
+              <p class="reviews-copy">{{ review.review_description|truncatechars:180 }}</p>
+              {% if review.review_description|length > 180 %}
+                <p class="reviews-copy reviews-copy--full" id="review-full-{{ review.pk }}" hidden>{{ review.review_description|linebreaksbr }}</p>
+                <button class="reviews-toggle" type="button" data-review-toggle aria-expanded="false" aria-controls="review-full-{{ review.pk }}">Read more</button>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p class="reviews-empty">No reviews have been shared yet.</p>
+    {% endif %}
+  </div>
+</section>

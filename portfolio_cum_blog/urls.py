@@ -18,9 +18,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from services import views as service_views
 from .views import admin_honeypot
 
 urlpatterns = [
+    path("reviews/", service_views.reviews, name="reviews"),
     path("services/", include("services.urls")),
     path("", include("portfolio.urls")),
     path("tech-insights/", include("blog.urls")),

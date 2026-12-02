@@ -260,9 +260,13 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     home_response = client.get("/")
     portfolio_response = client.get("/portfolio/")
     details_response = client.get(canonical_path)
+    contact_response = client.get(reverse("contact_us"))
+    about_response = client.get(reverse("about_me"))
 
     assert home_response.status_code == 200
     assert portfolio_response.status_code == 200
+    assert contact_response.status_code == 200
+    assert about_response.status_code == 200
     assert b"/static/portfolio/css/home.css" in home_response.content
     assert (
         b"/static/portfolio/js/profile_details.js"
@@ -273,6 +277,13 @@ def test_rendered_skill_links_and_canonical_metadata_use_stable_urls(data_setup)
     assert details_response.status_code == 200
     assert b"Programming languages" in details_response.content
     assert b"<h2>Python</h2>" in details_response.content
+    assert b"data-review-carousel" not in home_response.content
+    assert b"data-review-carousel" not in portfolio_response.content
+    assert b"data-review-carousel" not in details_response.content
+    assert b"data-review-carousel" not in about_response.content
+    assert b"data-review-carousel" not in contact_response.content
+    profile_response = Client().get(reverse("user_profile_details"))
+    assert b"data-review-carousel" not in profile_response.content
     assert (
         f'<link rel="canonical" href="http://testserver{canonical_path}">'
         in details_response.content.decode()
