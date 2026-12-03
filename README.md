@@ -125,6 +125,31 @@ python manage.py runserver
 
 - http://127.0.0.1:8000/
 
+## Transactional Email
+
+All Django apps can use `send_transactional_email` from
+`portfolio_cum_blog.email_service`. It sends through Amazon SES v2 using
+`AWS_SES_REGION` and `AWS_SES_FROM_EMAIL`; AWS credentials are resolved by
+boto3's standard credential chain. Set `AWS_PROFILE` when local development
+uses a named AWS CLI profile; leave it unset in production when using an
+instance/task role. `AWS_SES_REPLY_TO` is the contact inbox for new lead
+notifications. The shared sender adds no reply-to header unless one is
+explicitly supplied.
+
+Pass plain text/HTML bodies or template names with a context:
+
+```python
+from portfolio_cum_blog.email_service import send_transactional_email
+
+send_transactional_email(
+    recipients="person@example.com",
+    subject="Your request was received",
+    text_template="emails/request_received.txt",
+    html_template="emails/request_received.html",
+    context={"name": "Ada"},
+)
+```
+
 ## Logging
 
 Centralized Django logging is configured in `portfolio_cum_blog/settings.py`.

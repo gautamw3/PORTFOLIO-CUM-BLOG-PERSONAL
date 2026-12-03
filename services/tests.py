@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from botocore.exceptions import ClientError
 from django.contrib import admin
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -91,9 +92,10 @@ class ServicePageTests(TestCase):
         self.assertNotIn("approve_testimonials", ReviewAdmin.actions or ())
 
     @patch("portfolio.views.send_new_client_lead_mail")
+    @patch("portfolio.views.send_client_lead_notification")
     @patch("portfolio.views.validate_turnstile", return_value={"success": True})
     def test_async_contact_submission_saves_lead_and_returns_json(
-        self, _validate_turnstile, send_acknowledgement
+        self, _validate_turnstile, _send_notification, send_acknowledgement
     ):
         response = self.client.post(
             reverse("contact_us"),
@@ -112,6 +114,39 @@ class ServicePageTests(TestCase):
         self.assertIn("message has been received", response.json()["message"])
         self.assertEqual(ClientLead.objects.count(), 1)
         send_acknowledgement.assert_called_once()
+
+    @patch(
+        "portfolio.views.send_new_client_lead_mail",
+        side_effect=ClientError(
+            {"Error": {"Code": "InvalidClientTokenId", "Message": "Invalid token"}},
+            "SendEmail",
+        ),
+    )
+    @patch("portfolio.views.send_client_lead_notification")
+    @patch("portfolio.views.validate_turnstile", return_value={"success": True})
+    def test_internal_notification_is_attempted_if_acknowledgement_fails(
+        self, _validate_turnstile, send_notification, _send_acknowledgement
+    ):
+        response = self.client.post(
+            reverse("contact_us"),
+            {
+                "client_name": "Ada Lovelace",
+                "client_email": "ada@example.com",
+                "subject": "Django application support",
+                "message": "I need help maintaining an existing application.",
+                "cf-turnstile-response": "valid-token",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["success"], True)
+        self.assertIn(
+            "confirmation email could not be sent",
+            response.json()["message"],
+        )
+        self.assertEqual(ClientLead.objects.count(), 1)
+        send_notification.assert_called_once()
 
     @patch("portfolio.views.validate_turnstile", return_value={"success": True})
     def test_async_contact_validation_errors_are_json_and_do_not_save(self, _validate):
