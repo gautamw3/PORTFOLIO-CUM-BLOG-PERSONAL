@@ -480,3 +480,18 @@ GTMTALKSTECH_ADMIN_URL = os.environ.get("GTMTALKSTECH_ADMIN_URL")
 GEOIP_PATH = (
     Path(BASE_DIR) / "geoip"
 )  # Contains GeoLite2-City.mmdb and GeoLite2-ASN.mmdb
+
+# AWS SES Configuration
+AWS_SES_REGION = os.getenv("AWS_SES_REGION", "ap-south-1")
+
+AWS_SES_FROM_EMAIL = os.getenv(
+    "AWS_SES_FROM_EMAIL",
+    "noreply@gautamtalkstech.com",
+)
+
+AWS_SES_REPLY_TO = os.getenv(
+    "AWS_SES_REPLY_TO",
+    "contact@gautamtalkstech.com",
+)
+
+DEFAULT_FROM_EMAIL = AWS_SES_FROM_EMAIL

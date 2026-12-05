@@ -8,7 +8,6 @@ from django.test import Client, RequestFactory
 from django.urls import reverse
 
 from portfolio import views
-from portfolio.utils import _legacy_skill_reference_key, decrypt_legacy_skill_id
 from portfolio.models import (
     PortfolioUser,
     PortfolioUserAddress,
@@ -19,6 +18,7 @@ from portfolio.models import (
     TechnicalProject,
     UserSkill,
 )
+from portfolio.utils import _legacy_skill_reference_key, decrypt_legacy_skill_id
 
 
 @pytest.fixture
@@ -354,29 +354,62 @@ def test_previous_encrypted_skill_references_are_still_decodable():
 
 @pytest.mark.django_db
 def test_send_new_client_lead_mail(monkeypatch):
-    class DummyTemplate:
-        def render(self, data):
-            return "rendered-body"
-
     sent = {}
 
-    class DummyEmail:
-        def __init__(self, subject, body, from_email, to, reply_to=None):
-            sent["subject"] = subject
-            sent["body"] = body
-            sent["to"] = to
-            sent["reply_to"] = reply_to
-            self.content_subtype = ""
+    def fake_send_transactional_email(**kwargs):
+        sent.update(kwargs)
+        return "ses-message-id"
 
-        def send(self, fail_silently=False):
-            sent["sent"] = True
+    monkeypatch.setattr(
+        views,
+        "send_transactional_email",
+        fake_send_transactional_email,
+    )
 
-    monkeypatch.setattr(views, "get_template", lambda template: DummyTemplate())
-    monkeypatch.setattr(views, "EmailMessage", DummyEmail)
+    message_id = views.send_new_client_lead_mail(
+        {
+            "client_name": "Lead",
+            "client_email": "lead@example.com",
+            "subject": "A question",
+            "message": "Please contact me",
+        }
+    )
+    assert message_id == "ses-message-id"
+    assert sent["recipients"] == "lead@example.com"
+    assert sent["text_template"].endswith("new_client_lead.txt")
+    assert sent["html_template"].endswith("new_client_lead.html")
+    assert "reply_to" not in sent
 
-    views.send_new_client_lead_mail({"client_email": "lead@example.com"})
-    assert sent["sent"] is True
-    assert sent["to"] == ["lead@example.com"]
+
+def test_send_client_lead_notification_uses_contact_inbox_and_reply_address(
+    monkeypatch,
+):
+    sent = {}
+
+    def fake_send_transactional_email(**kwargs):
+        sent.update(kwargs)
+        return "ses-message-id"
+
+    monkeypatch.setattr(
+        views,
+        "send_transactional_email",
+        fake_send_transactional_email,
+    )
+    monkeypatch.setattr(views.settings, "AWS_SES_REPLY_TO", "contact@example.com")
+    email_data = {
+        "client_name": "Lead",
+        "client_email": "lead@example.com",
+        "subject": "A question",
+        "message": "Please contact me",
+    }
+
+    message_id = views.send_client_lead_notification(email_data)
+
+    assert message_id == "ses-message-id"
+    assert sent["recipients"] == "contact@example.com"
+    assert sent["reply_to"] == "lead@example.com"
+    assert sent["subject"] == "New contact inquiry: A question"
+    assert sent["html_template"].endswith("client_lead_notification.html")
 
 
 @pytest.mark.django_db

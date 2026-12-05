@@ -9,6 +9,7 @@ $(document).ready(function() {
 	  "progressBar": true,
 	  "positionClass": "toast-bottom-right",
 	  "preventDuplicates": true,
+	  "escapeHtml": true,
 	  "onclick": null,
 	  "showDuration": "300",
 	  "hideDuration": "1000",
@@ -29,11 +30,17 @@ $(document).ready(function() {
   }
 
     if ($("#success").length != 0) {
-        toastr['success']('Query form submitted successfully', 'Thanks & wait for our response');
+        toastr.success(
+          $("#success").data("message") || "Your message has been received.",
+          "Submission received"
+        );
         $("#id_client_name, #id_client_email, #id_subject, #id_file_supporting_the_message, #id_message").val('');
     }
     if ($("#error").length != 0) {
-        toastr['error']('There are some exceptions within the form input', 'Please fix the errors displayed');
+        toastr.error(
+          $("#error").data("message") || "Please correct the highlighted fields.",
+          "Please review your submission"
+        );
     }
 
     // Init MixItUp

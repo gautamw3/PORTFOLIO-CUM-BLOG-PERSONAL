@@ -31,9 +31,9 @@
 <section class="contact_area bg-light pt-5 pb-3">
   <div class="container">
     {% if response == 'success' %}
-      <div id="success" class="d-none"></div>
+      <div id="success" class="d-none" data-message="{{ responseMessage }}"></div>
     {% elif response == 'error' %}
-      <div id="error" class="d-none"></div>
+      <div id="error" class="d-none" data-message="{{ responseMessage }}"></div>
     {% endif %}
     <div class="row align-items-start">
 

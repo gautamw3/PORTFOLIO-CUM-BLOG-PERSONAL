@@ -1,17 +1,16 @@
 import logging
-import smtplib
 
+from botocore.exceptions import BotoCoreError, ClientError
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.core.mail import EmailMessage
 from django.db import DatabaseError
 from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
-from django.template.loader import get_template
 from django.utils.text import slugify
 
-from portfolio_cum_blog import settings
 from portfolio.form_submissions import is_async_submission, json_form_response
+from portfolio_cum_blog import settings
+from portfolio_cum_blog.email_service import send_transactional_email
 
 from .constants import SUB_CLIENT_LEAD_EMAIL
 from .forms import ContactUs
@@ -24,7 +23,6 @@ from .models import (
     UserSkill,
 )
 from .utils import decrypt_legacy_skill_id, validate_turnstile
-
 
 logger = logging.getLogger(__name__)
 
@@ -436,18 +434,25 @@ def legacy_tech_details(request, skill_slug, tech_reference):
 
 def send_new_client_lead_mail(email_data):
     """Send acknowledgement email for a submitted client lead."""
-    template = "portfolio/email_templates/new_client_lead.html"
-    message_to_attach = get_template(template).render(email_data)
-    email_message = EmailMessage(
-        SUB_CLIENT_LEAD_EMAIL,
-        message_to_attach,
-        settings.APPLICATION_EMAIL,
-        [email_data["client_email"]],
-        reply_to=[settings.APPLICATION_EMAIL],
+    return send_transactional_email(
+        recipients=email_data["client_email"],
+        subject=SUB_CLIENT_LEAD_EMAIL,
+        text_template="portfolio/email_templates/new_client_lead.txt",
+        html_template="portfolio/email_templates/new_client_lead.html",
+        context=email_data,
     )
-    email_message.content_subtype = "html"
-    email_message.send(fail_silently=False)
-    logger.info("Acknowledgement email sent to %s", email_data["client_email"])
+
+
+def send_client_lead_notification(email_data):
+    """Notify the configured contact inbox about a new client lead."""
+    return send_transactional_email(
+        recipients=settings.AWS_SES_REPLY_TO,
+        subject=f"New contact inquiry: {email_data['subject']}",
+        text_template="portfolio/email_templates/client_lead_notification.txt",
+        html_template="portfolio/email_templates/client_lead_notification.html",
+        context=email_data,
+        reply_to=email_data["client_email"],
+    )
 
 
 def contact_us(request):
@@ -491,16 +496,23 @@ def contact_us(request):
                 form.save()
                 try:
                     send_new_client_lead_mail(email_data)
-                    response_message = (
-                        "Thanks for getting in touch. Your message has been received."
-                    )
-                except (smtplib.SMTPException, OSError):
+                except (BotoCoreError, ClientError):
                     logger.exception(
                         "Contact inquiry saved but acknowledgement email failed"
                     )
                     response_message = (
                         "Your inquiry has been saved, but its confirmation email "
                         "could not be sent. Please don't submit it again."
+                    )
+                else:
+                    response_message = (
+                        "Thanks for getting in touch. Your message has been received."
+                    )
+                try:
+                    send_client_lead_notification(email_data)
+                except (BotoCoreError, ClientError):
+                    logger.exception(
+                        "Contact inquiry saved but internal notification failed"
                     )
                 logger.info(
                     "Contact form submitted successfully for email=%s",

@@ -1,5 +1,5 @@
 {% load crispy_forms_tags %}
-<form class="row g-3 contact-async-form" action="{% url 'contact_us' %}" method="post" enctype="multipart/form-data" id="contact_form" data-async-form>
+<form class="row g-3 contact-async-form" action="{% url 'contact_us' %}" method="post" enctype="multipart/form-data" id="contact_form" data-async-form novalidate>
   {% csrf_token %}
   <div class="col-md-6">
     {{ form.client_name|as_crispy_field }}
@@ -15,14 +15,13 @@
   </div>
   <div class="col-md-12">
     {{ form.message|as_crispy_field }}
-    <small class="text-muted d-block mt-1">Share the project details, goals, or questions you have.</small>
+    <small class="text-muted d-block mt-1">Share the project details, goals, or questions you have (maximum 250 words).</small>
   </div>
   <div class="col-md-12">
     {{ form.file_supporting_the_message|as_crispy_field }}
     <small class="text-muted d-block mt-1">Attach any brief, screenshot, or document that helps explain your needs.</small>
   </div>
   <div class="cf-turnstile col-md-12" data-sitekey="{{ turnstile_site_key }}"></div>
-  <div class="col-md-12" data-async-feedback role="status" aria-live="polite" hidden></div>
   <div class="col-md-12 text-start">
     <button type="submit" id="clientLeadSubmitBtn" class="btn btn-primary px-4 py-2">
       <span>Send Message</span>

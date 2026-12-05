@@ -1,0 +1,9 @@
+Hi {{ client_name|default:"there" }},
+
+Thanks for reaching out. Your message has been received. We will review it
+and get back to you soon.
+
+{% if subject %}Your topic: {{ subject }}{% endif %}
+
+Regards,
+G3 Tech

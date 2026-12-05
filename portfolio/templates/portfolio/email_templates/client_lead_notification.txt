@@ -1,0 +1,8 @@
+New contact inquiry
+
+Name: {{ client_name }}
+Email: {{ client_email }}
+Subject: {{ subject }}
+
+Message:
+{{ message }}
