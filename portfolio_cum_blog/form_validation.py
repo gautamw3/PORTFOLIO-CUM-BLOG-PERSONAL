@@ -72,9 +72,7 @@ class _SubmissionMarkupValidator(HTMLParser):
                 return
             if name in _URI_ATTRIBUTES:
                 normalized_value = "".join(
-                    character
-                    for character in value
-                    if character not in "\t\n\r\f"
+                    character for character in value if character not in "\t\n\r\f"
                 ).lstrip()
                 if normalized_value.lower().startswith(
                     ("javascript:", "vbscript:", "data:")

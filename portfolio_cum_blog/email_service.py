@@ -39,8 +39,7 @@ def send_transactional_email(
     if html_body is not None and html_template is not None:
         raise ValueError("Provide either html_body or html_template, not both.")
     if all(
-        body is None
-        for body in (text_body, html_body, text_template, html_template)
+        body is None for body in (text_body, html_body, text_template, html_template)
     ):
         raise ValueError("An email body or body template is required.")
 

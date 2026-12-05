@@ -47,8 +47,7 @@ def test_send_transactional_email_renders_templates_and_sends_ses_payload(
         "BccAddresses": ["hidden@example.com"],
     }
     assert (
-        payload["Content"]["Simple"]["Subject"]["Data"]
-        == "Thanks, {{ client_name }}"
+        payload["Content"]["Simple"]["Subject"]["Data"] == "Thanks, {{ client_name }}"
     )
     body = payload["Content"]["Simple"]["Body"]
     assert "Hi &lt;Client&gt;," in body["Html"]["Data"]

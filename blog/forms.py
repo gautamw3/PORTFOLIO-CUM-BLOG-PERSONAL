@@ -63,7 +63,5 @@ class BlogCommentForm(forms.ModelForm):
                 "Please provide at least 10 characters in your comment."
             )
         if visible_word_count(value) > 250:
-            raise forms.ValidationError(
-                "Please limit your comment to 250 words."
-            )
+            raise forms.ValidationError("Please limit your comment to 250 words.")
         return value
