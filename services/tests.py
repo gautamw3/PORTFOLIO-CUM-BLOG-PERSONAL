@@ -166,6 +166,24 @@ class ServicePageTests(TestCase):
         self.assertIn("client_email", response.json()["errors"])
         self.assertEqual(ClientLead.objects.count(), 0)
 
+    @patch("portfolio.views.validate_turnstile", return_value={"success": True})
+    def test_async_contact_rejects_executable_markup(self, _validate):
+        response = self.client.post(
+            reverse("contact_us"),
+            {
+                "client_name": "Ada Lovelace",
+                "client_email": "ada@example.com",
+                "subject": "Django application support",
+                "message": '<p onclick="alert(1)">Please contact me about support.</p>',
+                "cf-turnstile-response": "valid-token",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("message", response.json()["errors"])
+        self.assertEqual(ClientLead.objects.count(), 0)
+
     @patch("portfolio.views.validate_turnstile", return_value={"success": False})
     def test_async_contact_requires_turnstile_before_saving(self, _validate):
         response = self.client.post(

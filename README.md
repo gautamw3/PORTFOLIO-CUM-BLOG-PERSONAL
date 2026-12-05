@@ -150,6 +150,15 @@ send_transactional_email(
 )
 ```
 
+## Public Form Submissions
+
+Contact enquiries and blog comments submit asynchronously and report outcomes
+with Toastr. Their server-side form validation checks email formats, trims and
+limits names, emails, and subjects to 50 characters, and limits descriptions
+and comments to 250 words. It rejects executable markup while allowing
+ordinary technical discussion. No automatic profanity list is applied. The
+reviews form is not part of this AJAX behavior or these new limits.
+
 ## Logging
 
 Centralized Django logging is configured in `portfolio_cum_blog/settings.py`.

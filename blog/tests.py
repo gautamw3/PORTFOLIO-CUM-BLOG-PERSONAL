@@ -306,6 +306,21 @@ class GtmBlogViewTests(TestCase):
         self.assertIn("email", response.json()["errors"])
         self.assertEqual(BlogComment.objects.count(), 0)
 
+    def test_async_comment_rejects_executable_markup(self):
+        response = self.client.post(
+            reverse("blog_article", kwargs={"slug": "mutable-default-arguments"}),
+            {
+                "name": "Ada",
+                "email": "ada@example.com",
+                "body": "<script>alert(1)</script>A thoughtful comment",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("body", response.json()["errors"])
+        self.assertEqual(BlogComment.objects.count(), 0)
+
     def test_async_comment_requires_turnstile_and_returns_json_error(self):
         with patch("blog.views.validate_turnstile", return_value={"success": False}):
             response = self.client.post(

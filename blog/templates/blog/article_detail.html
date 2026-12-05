@@ -67,9 +67,8 @@
           {% endif %}
 
           {% if commenting_enabled %}
-            <form class="comment-form" method="post" action="{% url 'blog_article' post.slug %}#comments" data-async-form>
+            <form class="comment-form" method="post" action="{% url 'blog_article' post.slug %}#comments" data-async-form novalidate>
               {% csrf_token %}
-              <div class="field-full async-form-feedback" data-async-feedback role="status" aria-live="polite" hidden></div>
               {% if comment_form.non_field_errors %}
                 <div class="blog-message error field-full" role="alert">{{ comment_form.non_field_errors }}</div>
               {% endif %}
@@ -88,7 +87,7 @@
                 {{ comment_form.body }}
                 {% for error in comment_form.body.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
               </div>
-              <p class="form-help">Your email is used for moderation and will not be displayed publicly.</p>
+              <p class="form-help">Your email is used for moderation and will not be displayed publicly. Comments are limited to 250 words.</p>
               <div class="turnstile-wrap">
                 <p class="turnstile-help">Complete the security check before submitting.</p>
                 <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div>
